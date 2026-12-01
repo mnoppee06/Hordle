@@ -173,9 +173,10 @@ body[data-skin=night]{--w0:#08070b;--w1:#1b1a21;--w2:#121117;--w3:#2f6f68}
 @keyframes rumble{25%{transform:translate(-4px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,-3px)}}
 body[data-skin=arcade] .warn span{font-size:clamp(20px,4.6vw,46px);text-shadow:4px 4px 0 var(--hot),8px 8px 0 #000}
 
-.cave{background:radial-gradient(ellipse at 50% 45%,#1d1628 0,#07050a 70%);overflow:hidden}
+.over.cave{background:transparent;overflow:hidden}
+.gate{overflow:visible}
 .gate{width:min(460px,86vw);transform-origin:46% 64%}
-.cave .card>*{transition:opacity .35s}
+.cave .card>*{transition:opacity .25s}
 .cave.entering .card>:not(.gate){opacity:0}
 .glow circle{fill:var(--sun);opacity:.06}
 
@@ -205,7 +206,7 @@ body[data-skin=arcade] .warn span{font-size:clamp(20px,4.6vw,46px);text-shadow:4
 
   <div class="arena" id="stage">
     <div class="focus">
-      <p class="prompt" id="q">Hordle</p>
+      <p class="prompt" id="q"></p>
     </div>
     <div class="field">
     <div id="bg" class="c3d"><svg id="c0" viewBox="0 0 600 270" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true"></svg><div class="haze"></div><svg id="c1" viewBox="0 0 600 270" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true"></svg><svg id="c2" viewBox="0 0 600 270" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true"></svg></div>
@@ -400,14 +401,16 @@ function loadEnemy(){
   const bg=$('bg');drawCave(day*10+idx);bg.classList.toggle('final',r.kind==='final');bg.style.filter=`brightness(${Math.max(.35,1-idx*.2)})`;
   $('bsz').setAttribute('transform',`translate(300 232) scale(${k.size}) translate(-300 -232)`);
   sprite();
-  $('feed').innerHTML='';pips();draw();intro(r,k);
+  $('feed').innerHTML='';pips();draw();if(!noIntro)intro(r,k);
 }
-function startRun(){
+let noIntro=false;
+function startRun(entering){
   hold=0;$('warn').hidden=true;$('stage').classList.remove('rumble');$('svg').style.opacity=1;
   R=build(DAYS[day]);idx=0;splits=[];best=0;streak=0;last=0;chain=0;crits=0;
-  $('start').hidden=true;$('done').hidden=true;$('msg').textContent='';run=true;loadEnemy();
+  if(!entering)$('start').hidden=true;$('done').hidden=true;$('msg').textContent='';run=true;loadEnemy();
   $('in').disabled=false;$('sb').disabled=false;$('in').value='';$('in').focus();
   t0=performance.now();rs=t0;cancelAnimationFrame(raf);tick();
+  if(entering)hold=performance.now();
 }
 $('go').onclick=enter;
 function drawGate(){
@@ -421,7 +424,7 @@ function drawGate(){
   const ROCK=['#1a1326','#1a1326','#211830','#2b2030'],STONE=['#c9783a','#a8613a','#7a4a34'],MOSS=['#6a9a32','#4f8027','#35591d'];
   const col=Array.from({length:H},()=>Array(W).fill(null));
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!g[y][x])continue;
-    if(y>=12&&op(x,y)<1){col[y][x]=op(x,y)>.72?'#140d1c':'#030207';continue}
+    if(y>=12&&op(x,y)<1){col[y][x]=op(x,y)>.8?'#140d1c':'HOLE';continue}
     if(rim(x,y)<1){const sx=x+2*(Math.floor(y/4)%2),bx=Math.floor(sx/4),by=Math.floor(y/4),k=hash(bx,by)%3,edge=sx%4===3||y%4===3;
       col[y][x]=edge?'#3a2430':(sx%4===0&&y%4===0?'#e0965a':STONE[k]);continue}
     const v=rnd();col[y][x]=v<.06?'#3b2a30':ROCK[Math.floor(rnd()*ROCK.length)];}
@@ -429,19 +432,20 @@ function drawGate(){
   for(let i=0;i<70;i++){const x=Math.floor(rnd()*W),y=Math.floor(rnd()*40);if(col[y][x]&&!(y>=12&&op(x,y)<1)){const c=MOSS[Math.floor(rnd()*3)];for(let dx=0;dx<1+Math.floor(rnd()*3);dx++)if(col[y][x+dx]&&!(op(x+dx,y)<1&&y>=12))col[y][x+dx]=c}}
   for(let x=12;x<54;x++){if(rnd()<.55){col[41][x]=STONE[Math.floor(rnd()*3)];g[41][x]='s'}if(rnd()<.2){col[42][x]='#3a2430';g[42][x]='s'}}
   const out=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(g[y][x])continue;const nb=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>g[y+dy]&&g[y+dy][x+dx]);if(nb)col[y][x]='#09060d'}
-  let svg='';for(let y=0;y<H;y++){let x=0;while(x<W){const c=col[y][x];if(!c){x++;continue}let x2=x;while(x2<W&&col[y][x2]===c)x2++;svg+=`<rect x="${x*u}" y="${y*u}" width="${(x2-x)*u}" height="${u}" fill="${c}"></rect>`;x=x2}}
-  svg+=`<g class="eyes"><rect x="${27*u}" y="${31*u}" width="${u}" height="${u}"></rect><rect x="${31*u}" y="${31*u}" width="${u}" height="${u}"></rect></g>`;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!col[y][x])col[y][x]='#0e0b14';
+  let svg=`<path fill="#0e0b14" fill-rule="evenodd" d="M-6000 -6000H6320V6230H-6000Z M0 0V${H*u}H${W*u}V0Z"></path>`;for(let y=0;y<H;y++){let x=0;while(x<W){const c=col[y][x];if(!c||c==='HOLE'){x++;continue}let x2=x;while(x2<W&&col[y][x2]===c)x2++;svg+=`<rect x="${x*u}" y="${y*u}" width="${(x2-x)*u}" height="${u}" fill="${c}"></rect>`;x=x2}}
   $('gate').innerHTML=svg;
 }
 drawGate();
 function enter(){
   const st=$('start'),gate=$('gate');
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){startRun();return}
-  $('go').disabled=true;st.classList.add('entering');
-  gate.animate([{transform:'scale(1)'},{transform:'scale(1.15)',offset:.25},{transform:'scale(16)'}],{duration:1400,easing:'cubic-bezier(.55,0,.85,.35)',fill:'forwards'});
-  setTimeout(()=>{startRun();gate.getAnimations().forEach(a=>a.cancel());st.classList.remove('entering');$('go').disabled=false;
-    [['c0',1.6],['c1',2.4],['c2',3.4],['fg',5]].forEach(([id,k])=>$(id).animate([{transform:`scale(${k})`,opacity:0},{transform:'scale(1)',opacity:1}],{duration:900,easing:'cubic-bezier(.2,.8,.3,1)'}));
-    $('svg').animate([{opacity:0},{opacity:0,offset:.5},{opacity:1}],{duration:800})},1350);
+  $('go').disabled=true;noIntro=true;startRun(true);$('q').style.opacity=0;$('in').disabled=true;st.classList.add('entering');
+  const D=1600,ease='cubic-bezier(.6,0,.75,.4)';
+  gate.animate([{transform:'scale(1)'},{transform:'scale(1.12)',offset:.2},{transform:'scale(26)'}],{duration:D,easing:ease,fill:'forwards'});
+  [['c0',1.25],['c1',1.5],['c2',1.8],['fg',2.4]].forEach(([id,k])=>$(id).animate([{transform:`scale(${1/k})`},{transform:`scale(${1/k})`,offset:.2},{transform:'scale(1)'}],{duration:D,easing:ease}));
+  $('svg').animate([{transform:'scale(.55)'},{transform:'scale(.55)',offset:.2},{transform:'scale(1)'}],{duration:D,easing:ease});
+  setTimeout(()=>{st.hidden=true;gate.getAnimations().forEach(x=>x.cancel());st.classList.remove('entering');$('go').disabled=false;noIntro=false;$('in').disabled=false;$('q').style.opacity='';resume();intro(R[0],KIND[R[0].kind])},D);
 }
 
 
@@ -512,7 +516,7 @@ function finish(){
 $('ag').onclick=startRun;
 
 day=(Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)%Object.keys(DAYS).length)+1;
-setNums(true);setMode('boss');setSkin('arcade');
+setNums(true);setMode('boss');R=build(DAYS[day]);idx=0;hp=R[0].t;drawCave(day*10);setSkin('arcade');draw();
 }
 </script>
 </body>
