@@ -145,6 +145,33 @@ body[data-skin=arcade] .focus .prompt{font-size:clamp(18px,3.2vw,36px);line-heig
 body[data-skin=night] .focus .prompt{font-size:clamp(30px,5.6vw,64px);line-height:.95}
 .ename,.hpbar{max-width:640px}
 @media(max-width:640px){.combo{right:4%;top:6%}}
+
+:root{--w0:#0b1118;--w1:#1c2733;--w2:#141c25;--w3:#2b3a4a}
+body[data-skin=night]{--w0:#08070b;--w1:#1b1a21;--w2:#121117;--w3:#2f6f68}
+.w0{fill:var(--w0)}.w1{fill:var(--w1)}.w2{fill:var(--w2)}.w3{fill:var(--w3)}
+.ln line{stroke:var(--w3);stroke-width:3}
+.door{fill:#000}#bg.final .door{fill:var(--hot);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.flame rect{fill:var(--sun)}.flame .fl2{fill:var(--hot)}
+.flame{animation:flick .5s steps(2) infinite;transform-box:fill-box;transform-origin:bottom}.flame.f2{animation-delay:.25s}
+@keyframes flick{50%{transform:scaleY(.8)}}
+#bg{transform-origin:50% 55%;transition:filter .6s}
+.eyes rect{fill:var(--hot);animation:blink 3s steps(1) infinite}@keyframes blink{92%{opacity:0}}
+.cave{background:var(--bg)}
+.gate{width:min(420px,80vw);height:auto;display:block;margin:0 auto 8px}
+.cave h1{font-size:clamp(36px,8vw,64px);letter-spacing:2px}
+.tag{font-size:17px}
+.how{margin:18px auto 0;max-width:46ch;color:var(--mut);text-align:left}.how summary{cursor:pointer;text-align:center;font-weight:700;min-height:32px}
+.warn{position:absolute;inset:0;z-index:4;display:grid;place-content:center;text-align:center;pointer-events:none}
+.warn[hidden]{display:none}
+.warn b{font:400 clamp(16px,3vw,28px) var(--fh);color:var(--hot);animation:blinkw .4s steps(1) infinite;letter-spacing:3px}
+.warn span{font:400 clamp(30px,7vw,72px)/1 var(--fh);color:var(--ink);text-shadow:6px 5px 0 var(--hot);margin-top:10px;transform:scale(2.4);opacity:0}
+.warn.slam span{animation:slam .45s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes slam{to{transform:scale(1);opacity:1}}
+@keyframes blinkw{50%{opacity:0}}
+.rumble{animation:rumble .12s linear infinite}
+@keyframes rumble{25%{transform:translate(-4px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,-3px)}}
+body[data-skin=arcade] .warn span{font-size:clamp(20px,4.6vw,46px);text-shadow:4px 4px 0 var(--hot),8px 8px 0 #000}
 </style>
 </head>
 <body>
@@ -156,11 +183,7 @@ body[data-skin=night] .focus .prompt{font-size:clamp(30px,5.6vw,64px);line-heigh
       <div class="hpbar" id="hpbar"><i id="hp"></i></div>
       <div class="pips" id="pips"></div>
     </div>
-    <div class="ctl">
-      <div class="seg" role="group" aria-label="Mode"><button id="mBoss" aria-pressed="true">Boss</button><button id="mRace" aria-pressed="false">Race</button></div>
-      <div class="seg" role="group" aria-label="Style"><button id="sA" aria-pressed="true">Arcade</button><button id="sN" aria-pressed="false">Night</button></div>
-      <div class="seg" role="group" aria-label="Numbers"><button id="nOn" aria-pressed="true">123</button><button id="nOff" aria-pressed="false">Bar</button></div>
-    </div>
+    <div></div>
   </div>
 
   <div class="arena" id="stage">
@@ -168,6 +191,18 @@ body[data-skin=night] .focus .prompt{font-size:clamp(30px,5.6vw,64px);line-heigh
       <p class="prompt" id="q">Hordle</p>
     </div>
     <div class="field">
+    <svg id="bg" viewBox="0 0 600 270" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">
+      <polygon class="w2" points="0,0 600,0 380,40 220,40"></polygon>
+      <polygon class="w1" points="0,0 220,40 220,190 0,270"></polygon>
+      <polygon class="w1" points="600,0 380,40 380,190 600,270"></polygon>
+      <polygon class="w2" points="0,270 220,190 380,190 600,270"></polygon>
+      <rect class="w0" x="220" y="40" width="160" height="150"></rect>
+      <rect class="door" x="268" y="92" width="64" height="98"></rect><rect class="door" x="276" y="84" width="48" height="8"></rect>
+      <g class="ln"><line x1="0" y1="80" x2="220" y2="88"></line><line x1="0" y1="160" x2="220" y2="138"></line><line x1="0" y1="232" x2="220" y2="176"></line><line x1="600" y1="80" x2="380" y2="88"></line><line x1="600" y1="160" x2="380" y2="138"></line><line x1="600" y1="232" x2="380" y2="176"></line><line x1="300" y1="190" x2="140" y2="270"></line><line x1="300" y1="190" x2="460" y2="270"></line><line x1="170" y1="215" x2="430" y2="215"></line><line x1="90" y1="242" x2="510" y2="242"></line></g>
+      <rect fill="#6b4423" x="98" y="112" width="6" height="30"></rect><rect fill="#6b4423" x="496" y="112" width="6" height="30"></rect>
+      <g class="flame"><rect x="94" y="96" width="14" height="16"></rect><rect class="fl2" x="98" y="88" width="6" height="10"></rect></g>
+      <g class="flame f2"><rect x="492" y="96" width="14" height="16"></rect><rect class="fl2" x="496" y="88" width="6" height="10"></rect></g>
+    </svg>
     <svg id="svg" viewBox="0 0 600 270" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <defs><pattern id="chk" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#fff"/><rect width="5" height="5" fill="#1b1410"/><rect x="5" y="5" width="5" height="5" fill="#1b1410"/></pattern></defs>
       <g id="bossG"><g id="bsz"><g id="boss"></g></g></g>
@@ -182,6 +217,7 @@ body[data-skin=night] .focus .prompt{font-size:clamp(30px,5.6vw,64px);line-heigh
         <g id="ghost"><circle r="22" fill="none" stroke="#5b8cff" stroke-width="3" stroke-dasharray="6 5"/><circle cx="5" cy="-3" r="3" fill="#5b8cff"/><circle cx="13" cy="-3" r="3" fill="#5b8cff"/></g>
       </g>
     </svg>
+    <div class="warn" id="warn" hidden><b>WARNING</b><span id="wn"></span></div>
     <div class="combo" id="combo" hidden><span id="cx">x1</span><small id="cs"></small><i><b id="cb"></b></i></div>
     </div>
   </div>
@@ -194,12 +230,22 @@ body[data-skin=night] .focus .prompt{font-size:clamp(30px,5.6vw,64px);line-heigh
 </div>
 
 <div class="scan" aria-hidden="true"></div>
-<div class="over" id="start"><div class="card">
+<div class="over cave" id="start"><div class="card">
+  <svg class="gate" viewBox="0 0 320 200" shape-rendering="crispEdges" aria-hidden="true">
+    <rect class="w2" x="0" y="168" width="320" height="32"></rect>
+    <rect class="w1" x="40" y="60" width="240" height="110"></rect><rect class="w1" x="60" y="40" width="200" height="20"></rect><rect class="w1" x="90" y="25" width="140" height="15"></rect><rect class="w1" x="120" y="15" width="80" height="10"></rect>
+    <rect class="w3" x="60" y="70" width="30" height="6"></rect><rect class="w3" x="230" y="96" width="34" height="6"></rect><rect class="w3" x="74" y="130" width="22" height="6"></rect><rect class="w3" x="150" y="30" width="26" height="5"></rect>
+    <rect fill="#000" x="120" y="90" width="80" height="80"></rect><rect fill="#000" x="128" y="78" width="64" height="12"></rect><rect fill="#000" x="138" y="70" width="44" height="8"></rect><rect fill="#000" x="148" y="64" width="24" height="6"></rect>
+    <g class="eyes"><rect x="148" y="124" width="5" height="4"></rect><rect x="166" y="124" width="5" height="4"></rect></g>
+    <rect class="w3" x="110" y="168" width="100" height="6"></rect><rect class="w3" x="98" y="176" width="124" height="6"></rect>
+    <rect fill="#6b4423" x="99" y="112" width="5" height="24"></rect><rect fill="#6b4423" x="216" y="112" width="5" height="24"></rect>
+    <g class="flame"><rect x="96" y="100" width="11" height="12"></rect><rect class="fl2" x="99" y="94" width="5" height="8"></rect></g>
+    <g class="flame f2"><rect x="213" y="100" width="11" height="12"></rect><rect class="fl2" x="216" y="94" width="5" height="8"></rect></g>
+  </svg>
   <h1>Hordle</h1>
-  <p>One run, four prompts, one clock. Mobs go down fast, the final boss doesn't. Rare answers hit harder. Answer within 5 seconds to stack a streak, and chain 3 answers worth 3+ points to start crits. Wrong guesses cost nothing, and small typos are forgiven.</p>
-  <div class="days" id="days"></div>
-  <button class="go lg" id="go">Start</button>
-  <p class="lbl">Prototype: prompts and rarity points are hand-made samples.</p>
+  <p class="tag">Four rooms. One clock. Name your way down.</p>
+    <button class="go lg" id="go">Enter</button>
+  <details class="how"><summary>How to play</summary><p>Each room has a monster and a prompt. Type answers to hit it: rare answers hit harder. Answer within 5 seconds to stack a streak, chain 3 answers worth 3+ points for crits. Wrong guesses cost nothing. Lowest total time wins.</p></details>
 </div></div>
 
 <div class="over" id="done" hidden><div class="card">
@@ -207,7 +253,7 @@ body[data-skin=night] .focus .prompt{font-size:clamp(30px,5.6vw,64px);line-heigh
   <div class="bigtime" id="tot"></div>
   <p id="vp"></p>
   <div class="share" id="share"></div>
-  <div class="btns"><button class="go" id="cp">Copy result</button><button class="ghostbtn" id="ag">Play again</button><button class="ghostbtn" id="sw">Change day</button></div>
+  <div class="btns"><button class="go" id="cp">Copy result</button><button class="ghostbtn" id="ag">Play again</button></div>
   <table class="res" id="res"><tbody></tbody></table>
   <div class="lbl">Deep cuts you missed</div>
   <ul class="missed" id="missed"></ul>
@@ -238,12 +284,11 @@ const tier=p=>p<=2?1:p<=4?2:p<=6?3:4, EMO=['','🟩','🟨','🟧','🟥'];
 const fmt=ms=>{const s=Math.max(0,ms)/1000;return Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0')};
 const mult=s=>Math.min(MAXM,1+STEP*Math.max(0,s-1));
 let R=[],day=2,nums=true,mode='boss',idx=0,t0=0,rs=0,hp=0,used=new Set(),hits=[],run=false,splits=[],raf=0,streak=0,last=0,best=0,chain=0,crits=0;
-try{mode=localStorage.getItem('dc-mode')||'boss';nums=localStorage.getItem('dc-nums')!=='off'}catch(e){}
-const elapsed=()=>performance.now()-t0,roundEl=()=>performance.now()-rs;
 
-function setMode(m){mode=m;$('mBoss').setAttribute('aria-pressed',m==='boss');$('mRace').setAttribute('aria-pressed',m==='race');$('bossG').style.display=m==='boss'?'':'none';$('raceG').style.display=m==='race'?'':'none';try{localStorage.setItem('dc-mode',m)}catch(e){}draw();$('in').focus()}
-function setNums(v){nums=v;$('nOn').setAttribute('aria-pressed',v);$('nOff').setAttribute('aria-pressed',!v);try{localStorage.setItem('dc-nums',v?'on':'off')}catch(e){}draw();$('in').focus()}
-$('mBoss').onclick=()=>setMode('boss');$('mRace').onclick=()=>setMode('race');$('nOn').onclick=()=>setNums(true);$('nOff').onclick=()=>setNums(false);
+let hold=0;const now_=()=>hold||performance.now(),elapsed=()=>now_()-t0,roundEl=()=>now_()-rs;
+
+function setMode(m){mode=m;$('bossG').style.display='';$('raceG').style.display='none';draw()}
+function setNums(v){nums=v;draw()}
 
 
 const SP={
@@ -258,15 +303,12 @@ hype:["....rrrrrrrr....","...rrrrrrrrrr...","..rrrrrrrrrrrrr.","...oooooooooo...
 const SPR={'Name colours':'paint','Name fruits':'fly','Name countries in Europe':'euro','Name clothing brands':'hype','Name vegetables':'sprout','Name dog breeds':'dog','Name US states':'sum','Name fast food chains':'meal'};
 const PAL={arcade:{g:'#7bc043',o:'#f28a30',w:'#ffffff',k:'#101820',b:'#8a5a2b',c:'#e3b77a',p:'#3ec1d3',u:'#2a4fd6',r:'#f25f5c',y:'#f2c14e',d:'#5a3220',m:'#b388ff',l:'#9fe3ff',t:'#e8a33a'},
 night:{g:'#00c2a8',o:'#ff48b0',w:'#fff3d6',k:'#111015',b:'#ffd23f',c:'#ff48b0',p:'#00c2a8',u:'#ff48b0',r:'#ffd23f',y:'#ffd23f',d:'#ff48b0',m:'#00c2a8',l:'#fff3d6',t:'#ffd23f'}};
-let skin='arcade';try{skin=localStorage.getItem('dc-skin')||'arcade'}catch(e){}
+let skin='arcade';
 function sprite(){const r=R[idx],rows=SP[(r&&SPR[r.q])||'meal'],pal=PAL[skin],cols=Math.max(...rows.map(x=>x.length)),u=Math.floor(200/Math.max(rows.length,cols*.8)),w=cols*u,x0=Math.round(300-w/2),y0=232-rows.length*u;
   let s=`<rect x="${x0+u}" y="232" width="${w-2*u}" height="${Math.round(u*.7)}" fill="#000" opacity=".45"></rect>`;
   rows.forEach((row,y)=>{let x=0;while(x<row.length){const c=row[x];if(!pal[c]){x++;continue}let x2=x;while(x2<row.length&&row[x2]===c)x2++;s+=`<rect x="${x0+x*u}" y="${y0+y*u}" width="${(x2-x)*u+.5}" height="${u+.5}" fill="${pal[c]}"></rect>`;x=x2}});
   $('boss').innerHTML=s}
-function setSkin(v){skin=v;document.body.dataset.skin=v;$('sA').setAttribute('aria-pressed',v==='arcade');$('sN').setAttribute('aria-pressed',v==='night');try{localStorage.setItem('dc-skin',v)}catch(e){}sprite();$('in').focus()}
-$('sA').onclick=()=>setSkin('arcade');$('sN').onclick=()=>setSkin('night');
-function days(){$('days').innerHTML=Object.keys(DAYS).map(d=>`<button data-d="${d}" aria-pressed="${+d===day}">Day ${d}<small></small></button>`).join('');
-  $('days').querySelectorAll('button').forEach(b=>{b.querySelector('small').textContent=DAYS[b.dataset.d].map(r=>r.q.replace('Name ','')).join(', ');b.onclick=()=>{day=+b.dataset.d;days()}})}
+function setSkin(v){skin=v;document.body.dataset.skin=v;sprite()}
 
 function pips(){$('pips').innerHTML=R.map((r,i)=>`<span class="${r.kind==='final'?'final ':''}${i===idx&&run?'on':splits[i]?'done':''}" title="${KIND[r.kind].label}"></span>`).join('')}
 
@@ -288,7 +330,7 @@ function combo(){
   $('cb').style.width=left/WIN*100+'%';c.classList.toggle('hot',mult(streak)>=2);
 }
 function tick(){if(!run)return;
-  if(streak&&performance.now()-last>WIN){if(streak>=3)$('msg').textContent=`Streak of ${streak} ended`;streak=0}
+  if(!hold&&streak&&performance.now()-last>WIN){if(streak>=3)$('msg').textContent=`Streak of ${streak} ended`;streak=0}
   $('tm').textContent=fmt(elapsed());draw();combo();raf=requestAnimationFrame(tick)}
 
 function at(){const a=$('stage').getBoundingClientRect(),t=(mode==='boss'?$('boss'):$('you')).getBoundingClientRect();return[(t.left+t.width/2-a.left)/a.width*100,(t.top+t.height*.35-a.top)/a.height*100]}
@@ -307,12 +349,14 @@ function intro(r,k){
 }
 function loadEnemy(){
   const r=R[idx],k=KIND[r.kind];hp=r.t;used=new Set();hits=[];rs=performance.now();
-  $('q').textContent=r.q;$('en').textContent=`${k.label} · ${r.boss}`;
+  $('q').textContent=r.q;$('en').textContent=`Depth ${idx+1} · ${k.label} · ${r.boss}`;
+  const bg=$('bg');bg.classList.toggle('final',r.kind==='final');bg.style.filter=`brightness(${Math.max(.35,1-idx*.2)})`;
   $('bsz').setAttribute('transform',`translate(300 232) scale(${k.size}) translate(-300 -232)`);
   sprite();
   $('feed').innerHTML='';pips();draw();intro(r,k);
 }
 function startRun(){
+  hold=0;$('warn').hidden=true;$('stage').classList.remove('rumble');$('svg').style.opacity=1;
   R=build(DAYS[day]);idx=0;splits=[];best=0;streak=0;last=0;chain=0;crits=0;
   $('start').hidden=true;$('done').hidden=true;$('msg').textContent='';run=true;loadEnemy();
   $('in').disabled=false;$('sb').disabled=false;$('in').value='';$('in').focus();
@@ -320,7 +364,7 @@ function startRun(){
 }
 $('go').onclick=startRun;
 
-$('f').addEventListener('submit',ev=>{ev.preventDefault();if(!run)return;
+$('f').addEventListener('submit',ev=>{ev.preventDefault();if(!run||hold)return;
   const v=$('in').value.trim();if(!v)return;$('in').value='';
   const r=R[idx];let k=norm(v),e=r.M.get(k)||r.M.get(k.replace(/es$/,''))||r.M.get(k.replace(/s$/,'')),fixed=false;if(!e){e=fuzzy(r.M,k);fixed=!!e}
   const msg=$('msg');
@@ -343,8 +387,25 @@ function kill(){
   splits[idx]={ms:roundEl(),hits:hits.slice(),missed:r.E.filter(e=>!used.has(e.n)).sort((a,b)=>b.p-a.p).slice(0,3)};
   if(idx===R.length-1){finish();return}
   banner(mode==='boss'?`${KIND[r.kind].label} down!`:'Next lap!');
-  idx++;loadEnemy();
-  if(R[idx].kind==='final')$('msg').textContent='Final boss incoming';
+  const nextFinal=R[idx+1].kind==='final';
+  walk(()=>{idx++;if(nextFinal)bossIntro();else{loadEnemy();arrive()}});
+}
+function walk(cb){
+  hold=performance.now();$('svg').style.opacity=0;$('in').value='';
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const a=$('bg').animate(reduce?[{opacity:1},{opacity:.3},{opacity:1}]:[{transform:'scale(1)'},{transform:'scale(2.2)',opacity:.15,offset:.55},{transform:'scale(.9)',opacity:.15,offset:.56},{transform:'scale(1)',opacity:1}],{duration:950,easing:'ease-in-out'});
+  setTimeout(()=>{$('svg').style.opacity=1;cb()},560);
+}
+function resume(){const d=performance.now()-hold;t0+=d;last+=d;hold=0;rs=performance.now();$('in').focus()}
+function arrive(){if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('svg').animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:420,easing:'cubic-bezier(.2,1.2,.4,1)'});resume()}
+function bossIntro(){
+  loadEnemy();const r=R[idx],w=$('warn'),st=$('stage');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('svg').style.opacity=0;$('wn').textContent=r.boss;w.hidden=false;w.classList.remove('slam');$('msg').textContent='Something big is coming';
+  if(!reduce)st.classList.add('rumble');
+  setTimeout(()=>{w.classList.add('slam')},900);
+  setTimeout(()=>{st.classList.remove('rumble');$('svg').style.opacity=1;if(!reduce)$('svg').animate([{transform:'translateY(60%) scale(.9)',opacity:0},{transform:'translateY(-6%) scale(1.08)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:700,easing:'cubic-bezier(.2,.9,.3,1)'});jolt('flash')},1700);
+  setTimeout(()=>{w.hidden=true;$('msg').textContent='Final boss. Go deep.';resume()},2600);
 }
 
 function finish(){
@@ -366,9 +427,10 @@ function finish(){
   $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(share);$('cp').textContent='Copied'}catch(e){$('cp').textContent='Copy blocked here'}};
   setTimeout(()=>{$('done').hidden=false;$('cp').focus()},1100);
 }
-$('ag').onclick=startRun;$('sw').onclick=()=>{$('done').hidden=true;days();$('start').hidden=false};
+$('ag').onclick=startRun;
 
-days();setNums(nums);setMode(mode);setSkin(skin);
+day=(Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)%Object.keys(DAYS).length)+1;
+setNums(true);setMode('boss');setSkin('arcade');
 }
 </script>
 </body>
