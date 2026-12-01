@@ -150,7 +150,7 @@ body[data-skin=night] .focus .prompt{font-size:clamp(30px,5.6vw,64px);line-heigh
 body[data-skin=night]{--w0:#08070b;--w1:#1b1a21;--w2:#121117;--w3:#2f6f68}
 .w0{fill:var(--w0)}.w1{fill:var(--w1)}.w2{fill:var(--w2)}.w3{fill:var(--w3)}
 .ln line{stroke:var(--w3);stroke-width:3}
-.door{fill:#000}#bg.final .door{fill:var(--hot);animation:pulse 1.2s ease-in-out infinite}
+.door{fill:#020104}#bg.final .door{fill:var(--hot);animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.45}}
 .flame rect{fill:var(--sun)}.flame .fl2{fill:var(--hot)}
 .flame{animation:flick .5s steps(2) infinite;transform-box:fill-box;transform-origin:bottom}.flame.f2{animation-delay:.25s}
@@ -177,6 +177,7 @@ body[data-skin=arcade] .warn span{font-size:clamp(20px,4.6vw,46px);text-shadow:4
 .gate{width:min(460px,86vw);transform-origin:46% 64%}
 .cave .card>*{transition:opacity .35s}
 .cave.entering .card>:not(.gate){opacity:0}
+.glow circle{fill:var(--sun);opacity:.06}
 </style>
 </head>
 <body>
@@ -196,18 +197,7 @@ body[data-skin=arcade] .warn span{font-size:clamp(20px,4.6vw,46px);text-shadow:4
       <p class="prompt" id="q">Hordle</p>
     </div>
     <div class="field">
-    <svg id="bg" viewBox="0 0 600 270" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">
-      <polygon class="w2" points="0,0 600,0 380,40 220,40"></polygon>
-      <polygon class="w1" points="0,0 220,40 220,190 0,270"></polygon>
-      <polygon class="w1" points="600,0 380,40 380,190 600,270"></polygon>
-      <polygon class="w2" points="0,270 220,190 380,190 600,270"></polygon>
-      <rect class="w0" x="220" y="40" width="160" height="150"></rect>
-      <rect class="door" x="268" y="92" width="64" height="98"></rect><rect class="door" x="276" y="84" width="48" height="8"></rect>
-      <g class="ln"><line x1="0" y1="80" x2="220" y2="88"></line><line x1="0" y1="160" x2="220" y2="138"></line><line x1="0" y1="232" x2="220" y2="176"></line><line x1="600" y1="80" x2="380" y2="88"></line><line x1="600" y1="160" x2="380" y2="138"></line><line x1="600" y1="232" x2="380" y2="176"></line><line x1="300" y1="190" x2="140" y2="270"></line><line x1="300" y1="190" x2="460" y2="270"></line><line x1="170" y1="215" x2="430" y2="215"></line><line x1="90" y1="242" x2="510" y2="242"></line></g>
-      <rect fill="#6b4423" x="98" y="112" width="6" height="30"></rect><rect fill="#6b4423" x="496" y="112" width="6" height="30"></rect>
-      <g class="flame"><rect x="94" y="96" width="14" height="16"></rect><rect class="fl2" x="98" y="88" width="6" height="10"></rect></g>
-      <g class="flame f2"><rect x="492" y="96" width="14" height="16"></rect><rect class="fl2" x="496" y="88" width="6" height="10"></rect></g>
-    </svg>
+    <svg id="bg" viewBox="0 0 600 270" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true"></svg>
     <svg id="svg" viewBox="0 0 600 270" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <defs><pattern id="chk" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#fff"/><rect width="5" height="5" fill="#1b1410"/><rect x="5" y="5" width="5" height="5" fill="#1b1410"/></pattern></defs>
       <g id="bossG"><g id="bsz"><g id="boss"></g></g></g>
@@ -342,10 +332,41 @@ function intro(r,k){
   const at=sc=>`translate(${dx}px,${dy}px) scale(${sc})`;
   q.animate([{transform:at(S*.5),opacity:0},{transform:at(S*1.06),opacity:1,offset:.14},{transform:at(S),offset:.24},{transform:at(S),offset:.55},{transform:'translate(0,0) scale(1)'}],{duration:1400,easing:'cubic-bezier(.3,.7,.2,1)'});
 }
+
+function drawCave(sd){
+  const W=120,H=54,u=5,cx=60,cy=29;let seed=sd*7919+13;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const L=Array.from({length:H},()=>Array(W).fill(0)),C=Array.from({length:H},()=>Array(W).fill(null));
+  const wob=Array.from({length:64},()=>rnd()*.35);
+  const dist=(x,y)=>{const a=Math.atan2(y-cy,x-cx),i=Math.floor(((a+Math.PI)/(2*Math.PI))*64)%64;return Math.hypot((x-cx)/13,(y-cy)/12)/(1+wob[i])};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=dist(x,y);L[y][x]=d<1?0:d<2.3?1:2}
+  // stalactites (near layer) from the ceiling
+  for(let x=2;x<W-2;x+=2+Math.floor(rnd()*4)){if(Math.abs(x-cx)<10&&rnd()<.6)continue;const len=3+Math.floor(rnd()*(Math.abs(x-cx)<30?9:14)),w=1+Math.floor(rnd()*2);
+    for(let y=0;y<len;y++){const ww=Math.max(0,Math.round(w*(1-y/len)));for(let dx=-ww;dx<=ww;dx++)if(L[y]&&L[y][x+dx]!==undefined)L[y][x+dx]=3}}
+  // floor
+  for(let x=0;x<W;x++){const fy=44+Math.round(Math.sin(x*.21+sd)*1.2+rnd()*.8);for(let y=fy;y<H;y++)L[y][x]=4}
+  // stalagmites, kept off the middle
+  for(let k=0;k<7;k++){let x=Math.floor(rnd()*W);if(Math.abs(x-cx)<26)x=x<cx?x-26:x+26;if(x<1||x>W-2)continue;const len=4+Math.floor(rnd()*9);
+    for(let i=0;i<len;i++){const y=44-i,ww=Math.max(0,Math.round(1.6*(1-i/len)));for(let dx=-ww;dx<=ww;dx++)if(L[y]&&L[y][x+dx]!==undefined)L[y][x+dx]=4}}
+  const PAL={0:['#020104'],1:['#0d0913','#100b17'],2:['#241a30','#281d34','#241a30'],3:['#3a2c44','#423250','#3a2c44'],4:['#3b2c3c','#433241','#3b2c3c']};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const l=L[y][x],p=PAL[l];let c=p[Math.floor(rnd()*p.length)];
+    if(l===0)c=dist(x,y)>.78?'#0a0710':'DOOR';
+    if(l===2&&rnd()<.01)c='#3d2c3a';if(l===3&&x>0&&L[y][x-1]!==3)c='#5a4566';
+    if(l===4&&y>0&&L[y-1][x]!==4)c='#5e4656';
+    if(l===4&&rnd()<.03)c='#2e2230';
+    C[y][x]=c}
+  // outline where a nearer layer meets a farther one
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const l=L[y][x];if(l<2)continue;if([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>L[y+dy]&&L[y+dy][x+dx]!==undefined&&L[y+dy][x+dx]<l&&!(l===4&&L[y+dy][x+dx]===3)))C[y][x]='#09060d'}
+  // moss on ceiling and tips
+  for(let i=0;i<90;i++){const x=Math.floor(rnd()*W),y=Math.floor(rnd()*16);if(L[y][x]>=2&&C[y][x]!=='#09060d')C[y][x]=['#4f8027','#35591d','#6a9a32'][Math.floor(rnd()*3)]}
+  let out='';for(let y=0;y<H;y++){let x=0;while(x<W){const c=C[y][x];let x2=x;while(x2<W&&C[y][x2]===c)x2++;out+=c==='DOOR'?`<rect class="door" x="${x*u}" y="${y*u}" width="${(x2-x)*u}" height="${u}"></rect>`:`<rect x="${x*u}" y="${y*u}" width="${(x2-x)*u}" height="${u}" fill="${c}"></rect>`;x=x2}}
+  const torch=(x,y)=>`<rect fill="#6b4423" x="${x}" y="${y}" width="6" height="26"></rect><g class="flame${x>300?' f2':''}"><rect x="${x-4}" y="${y-16}" width="14" height="16"></rect><rect class="fl2" x="${x}" y="${y-24}" width="6" height="10"></rect></g>`;
+  out+=`<g class="glow"><circle cx="73" cy="104" r="70"></circle><circle cx="73" cy="104" r="38"></circle><circle cx="527" cy="104" r="70"></circle><circle cx="527" cy="104" r="38"></circle></g>`+torch(70,120)+torch(524,120);
+  $('bg').innerHTML=out;
+}
 function loadEnemy(){
   const r=R[idx],k=KIND[r.kind];hp=r.t;used=new Set();hits=[];rs=performance.now();
   $('q').textContent=r.q;$('en').textContent=`Depth ${idx+1} · ${k.label} · ${r.boss}`;
-  const bg=$('bg');bg.classList.toggle('final',r.kind==='final');bg.style.filter=`brightness(${Math.max(.35,1-idx*.2)})`;
+  const bg=$('bg');drawCave(day*10+idx);bg.classList.toggle('final',r.kind==='final');bg.style.filter=`brightness(${Math.max(.35,1-idx*.2)})`;
   $('bsz').setAttribute('transform',`translate(300 232) scale(${k.size}) translate(-300 -232)`);
   sprite();
   $('feed').innerHTML='';pips();draw();intro(r,k);
