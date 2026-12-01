@@ -304,7 +304,12 @@ let runMode='daily',runSeed=0;
 function pickRun(seed){let s=seed*9973+7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
   const pick=(kind,n)=>{const a=POOL.filter(p=>p.kind===kind).slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
   return [...pick('mob',2),...pick('mini',1),...pick('final',1)]}
-function newRun(m){runMode=m;runSeed=m==='daily'?daynum():Math.floor(Math.random()*1e6)+1e5;R=build(pickRun(runSeed))}
+let HIST=[];try{HIST=JSON.parse(localStorage.getItem('hordle-history')||'[]')}catch(e){}
+function remember(run){run.forEach(p=>{HIST=HIST.filter(q=>q!==p.q);HIST.push(p.q)});HIST=HIST.slice(-40);try{localStorage.setItem('hordle-history',JSON.stringify(HIST))}catch(e){}}
+function pickFresh(){const seen=q=>HIST.lastIndexOf(q);
+  const pick=(kind,n)=>{const a=POOL.filter(p=>p.kind===kind).map(p=>({p,k:seen(p.q),r:Math.random()}));a.sort((x,y)=>x.k-y.k||x.r-y.r);return a.slice(0,n).map(x=>x.p)};
+  return [...pick('mob',2),...pick('mini',1),...pick('final',1)]}
+function newRun(m){runMode=m;runSeed=m==='daily'?daynum():Math.floor(Math.random()*1e6)+1e5;R=build(m==='daily'?pickRun(runSeed):pickFresh())}
 const KIND={mob:{label:'Mob',size:.55},mini:{label:'Mini-boss',size:.8},final:{label:'Final boss',size:1.12}};
 const WIN=5000,STEP=.25,MAXM=3,CHAIN=3,CRITX=1.5;
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,'and').replace(/[^a-z0-9]/g,'').replace(/^the(?=.{3})/,'');
@@ -471,7 +476,7 @@ function loadEnemy(){
 let noIntro=false,keepRun=false;
 function startRun(entering){
   hold=0;$('warn').hidden=true;$('stage').classList.remove('rumble');$('svg').style.opacity=1;
-  if(!keepRun)newRun(runMode);keepRun=false;idx=0;splits=[];best=0;streak=0;last=0;chain=0;crits=0;
+  if(!keepRun)newRun(runMode);keepRun=false;remember(R);idx=0;splits=[];best=0;streak=0;last=0;chain=0;crits=0;
   if(!entering)$('start').hidden=true;$('done').hidden=true;$('msg').textContent='';run=true;loadEnemy();
   $('in').disabled=false;$('sb').disabled=false;$('in').value='';$('in').focus();
   t0=performance.now();rs=t0;cancelAnimationFrame(raf);tick();
