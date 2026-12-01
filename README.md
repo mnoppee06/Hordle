@@ -14,3 +14,6 @@ A daily, time-based trivia dungeon crawl. Each day you head into a cave and figh
 - At the end you get a shareable result card.
 
 Prompts, answer lists and rarity points are hand-made samples for testing.
+
+## Sound
+Sound effects come from the SoundWeaver built-in library (pre-rendered WAVs, inlined). There is a mute button in the top-right corner; it starts muted if your system asks for reduced motion.
