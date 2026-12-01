@@ -178,6 +178,17 @@ body[data-skin=arcade] .warn span{font-size:clamp(20px,4.6vw,46px);text-shadow:4
 .cave .card>*{transition:opacity .35s}
 .cave.entering .card>:not(.gate){opacity:0}
 .glow circle{fill:var(--sun);opacity:.06}
+
+.c3d,.fgwrap{position:absolute;inset:0;pointer-events:none;transform-origin:50% 54%}
+.arena .fgwrap svg{inset:-110px!important;width:calc(100% + 220px)!important;height:calc(100% + 220px)!important}
+.arena .c3d svg,.arena .fgwrap svg{position:absolute;inset:-70px;width:calc(100% + 140px);height:calc(100% + 140px);transform-origin:50% 54%}
+.fgwrap{z-index:1}
+.dust{position:absolute;inset:0}
+.dust i{position:absolute;width:4px;height:4px;background:var(--sun);opacity:.25;animation:drift linear infinite}
+@keyframes drift{0%{transform:translate(0,0)}50%{transform:translate(18px,-26px)}100%{transform:translate(-6px,-60px);opacity:0}}
+.focus,.combo,.warn{z-index:3}
+.haze{position:absolute;inset:0;background:radial-gradient(ellipse 26% 30% at 50% 52%,rgba(120,90,170,.22),rgba(60,40,90,.08) 60%,transparent 100%)}
+.fgwrap::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(0,0,0,.65) 100%)}
 </style>
 </head>
 <body>
@@ -197,7 +208,7 @@ body[data-skin=arcade] .warn span{font-size:clamp(20px,4.6vw,46px);text-shadow:4
       <p class="prompt" id="q">Hordle</p>
     </div>
     <div class="field">
-    <svg id="bg" viewBox="0 0 600 270" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true"></svg>
+    <div id="bg" class="c3d"><svg id="c0" viewBox="0 0 600 270" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true"></svg><div class="haze"></div><svg id="c1" viewBox="0 0 600 270" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true"></svg><svg id="c2" viewBox="0 0 600 270" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true"></svg></div>
     <svg id="svg" viewBox="0 0 600 270" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <defs><pattern id="chk" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#fff"/><rect width="5" height="5" fill="#1b1410"/><rect x="5" y="5" width="5" height="5" fill="#1b1410"/></pattern></defs>
       <g id="bossG"><g id="bsz"><g id="boss"></g></g></g>
@@ -212,6 +223,7 @@ body[data-skin=arcade] .warn span{font-size:clamp(20px,4.6vw,46px);text-shadow:4
         <g id="ghost"><circle r="22" fill="none" stroke="#5b8cff" stroke-width="3" stroke-dasharray="6 5"/><circle cx="5" cy="-3" r="3" fill="#5b8cff"/><circle cx="13" cy="-3" r="3" fill="#5b8cff"/></g>
       </g>
     </svg>
+    <div class="fgwrap" aria-hidden="true"><svg id="fg" viewBox="0 0 600 270" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true"></svg><div class="dust" id="dust"></div></div>
     <div class="warn" id="warn" hidden><b>WARNING</b><span id="wn"></span></div>
     <div class="combo" id="combo" hidden><span id="cx">x1</span><small id="cs"></small><i><b id="cb"></b></i></div>
     </div>
@@ -334,35 +346,54 @@ function intro(r,k){
 }
 
 function drawCave(sd){
-  const W=120,H=54,u=5,cx=60,cy=29;let seed=sd*7919+13;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  const L=Array.from({length:H},()=>Array(W).fill(0)),C=Array.from({length:H},()=>Array(W).fill(null));
-  const wob=Array.from({length:64},()=>rnd()*.35);
+  let seed=sd*7919+13;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const W=120,H=54,u=5,cx=60,cy=29;
+  const L=Array.from({length:H},()=>Array(W).fill(0));
+  const wob=Array.from({length:64},()=>rnd()*.3);
   const dist=(x,y)=>{const a=Math.atan2(y-cy,x-cx),i=Math.floor(((a+Math.PI)/(2*Math.PI))*64)%64;return Math.hypot((x-cx)/13,(y-cy)/12)/(1+wob[i])};
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=dist(x,y);L[y][x]=d<1?0:d<2.3?1:2}
-  // stalactites (near layer) from the ceiling
-  for(let x=2;x<W-2;x+=2+Math.floor(rnd()*4)){if(Math.abs(x-cx)<10&&rnd()<.6)continue;const len=3+Math.floor(rnd()*(Math.abs(x-cx)<30?9:14)),w=1+Math.floor(rnd()*2);
-    for(let y=0;y<len;y++){const ww=Math.max(0,Math.round(w*(1-y/len)));for(let dx=-ww;dx<=ww;dx++)if(L[y]&&L[y][x+dx]!==undefined)L[y][x+dx]=3}}
-  // floor
-  for(let x=0;x<W;x++){const fy=44+Math.round(Math.sin(x*.21+sd)*1.2+rnd()*.8);for(let y=fy;y<H;y++)L[y][x]=4}
-  // stalagmites, kept off the middle
-  for(let k=0;k<7;k++){let x=Math.floor(rnd()*W);if(Math.abs(x-cx)<26)x=x<cx?x-26:x+26;if(x<1||x>W-2)continue;const len=4+Math.floor(rnd()*9);
+  for(let x=2;x<W-2;x+=2+Math.floor(rnd()*4)){if(Math.abs(x-cx)<12)continue;const len=3+Math.floor(rnd()*(Math.abs(x-cx)<30?8:13)),w=1+Math.floor(rnd()*2);
+    for(let y=0;y<len;y++){const ww=Math.max(0,Math.round(w*(1-y/len)));for(let dx=-ww;dx<=ww;dx++)if(L[y][x+dx]!==undefined)L[y][x+dx]=3}}
+  const fy=x=>44+Math.round(Math.sin(x*.21+sd)*1.2);
+  for(let x=0;x<W;x++)for(let y=fy(x);y<H;y++)L[y][x]=4;
+  for(let k=0;k<6;k++){let x=Math.floor(rnd()*W);if(Math.abs(x-cx)<26)x=x<cx?x-26:x+26;if(x<1||x>W-2)continue;const len=4+Math.floor(rnd()*8);
     for(let i=0;i<len;i++){const y=44-i,ww=Math.max(0,Math.round(1.6*(1-i/len)));for(let dx=-ww;dx<=ww;dx++)if(L[y]&&L[y][x+dx]!==undefined)L[y][x+dx]=4}}
-  const PAL={0:['#020104'],1:['#0d0913','#100b17'],2:['#241a30','#281d34','#241a30'],3:['#3a2c44','#423250','#3a2c44'],4:['#3b2c3c','#433241','#3b2c3c']};
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const l=L[y][x],p=PAL[l];let c=p[Math.floor(rnd()*p.length)];
-    if(l===0)c=dist(x,y)>.78?'#0a0710':'DOOR';
-    if(l===2&&rnd()<.01)c='#3d2c3a';if(l===3&&x>0&&L[y][x-1]!==3)c='#5a4566';
-    if(l===4&&y>0&&L[y-1][x]!==4)c='#5e4656';
-    if(l===4&&rnd()<.03)c='#2e2230';
-    C[y][x]=c}
-  // outline where a nearer layer meets a farther one
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const l=L[y][x];if(l<2)continue;if([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>L[y+dy]&&L[y+dy][x+dx]!==undefined&&L[y+dy][x+dx]<l&&!(l===4&&L[y+dy][x+dx]===3)))C[y][x]='#09060d'}
-  // moss on ceiling and tips
-  for(let i=0;i<90;i++){const x=Math.floor(rnd()*W),y=Math.floor(rnd()*16);if(L[y][x]>=2&&C[y][x]!=='#09060d')C[y][x]=['#4f8027','#35591d','#6a9a32'][Math.floor(rnd()*3)]}
-  let out='';for(let y=0;y<H;y++){let x=0;while(x<W){const c=C[y][x];let x2=x;while(x2<W&&C[y][x2]===c)x2++;out+=c==='DOOR'?`<rect class="door" x="${x*u}" y="${y*u}" width="${(x2-x)*u}" height="${u}"></rect>`:`<rect x="${x*u}" y="${y*u}" width="${(x2-x)*u}" height="${u}" fill="${c}"></rect>`;x=x2}}
+  const C=[0,1,2].map(()=>Array.from({length:H},()=>Array(W).fill(null)));
+  const PAL={1:['#0d0913','#100b17'],2:['#241a30','#281d34','#241a30'],3:['#3a2c44','#423250','#3a2c44'],4:['#3b2c3c','#433241','#3b2c3c']};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const l=L[y][x];
+    if(l===0){const d=dist(x,y);C[0][y][x]=d>.88?'#0e0a16':d>.84?'#2c2140':d>.7?'#0a0711':d>.66?'#211830':d>.52?'#06040b':d>.48?'#171024':d>.36?'#030207':d>.32?'#0f0a18':'DOOR';continue}
+    if(l===1){C[0][y][x]=PAL[1][Math.floor(rnd()*2)];continue}
+    let c=PAL[l][Math.floor(rnd()*PAL[l].length)];
+    if(l===2&&rnd()<.01)c='#3d2c3a';
+    if(l===3&&L[y][x-1]!==3)c='#5a4566';
+    if(l===4){if(y>0&&L[y-1][x]!==4)c='#5e4656';else if(rnd()<.03)c='#2e2230'}
+    if(l>=2&&[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>L[y+dy]&&L[y+dy][x+dx]!==undefined&&L[y+dy][x+dx]<l&&!(l===4&&L[y+dy][x+dx]===3)))c='#09060d';
+    C[l===2?1:2][y][x]=c}
+  // floor perspective lines toward the tunnel
+  for(const bx of [-60,-10,30,90,130,180]){for(let y=46;y<H;y++){const t=(y-44)/(H-44),x=Math.round(cx+(bx-cx)*t);if(x>=0&&x<W&&L[y][x]===4&&C[2][y][x]!=='#09060d')C[2][y][x]='#2e2230'}}
+  for(let i=0;i<90;i++){const x=Math.floor(rnd()*W),y=Math.floor(rnd()*16);const k=L[y][x]===2?1:L[y][x]===3?2:-1;if(k>=0&&C[k][y][x]!=='#09060d')C[k][y][x]=['#4f8027','#35591d','#6a9a32'][Math.floor(rnd()*3)]}
+  const paint=(G,w,h,uu)=>{let o='';for(let y=0;y<h;y++){let x=0;while(x<w){const c=G[y][x];let x2=x;while(x2<w&&G[y][x2]===c)x2++;if(c)o+=c==='DOOR'?`<rect class="door" x="${x*uu}" y="${y*uu}" width="${(x2-x)*uu}" height="${uu}"></rect>`:`<rect x="${x*uu}" y="${y*uu}" width="${(x2-x)*uu}" height="${uu}" fill="${c}"></rect>`;x=x2}}return o};
   const torch=(x,y)=>`<rect fill="#6b4423" x="${x}" y="${y}" width="6" height="26"></rect><g class="flame${x>300?' f2':''}"><rect x="${x-4}" y="${y-16}" width="14" height="16"></rect><rect class="fl2" x="${x}" y="${y-24}" width="6" height="10"></rect></g>`;
-  out+=`<g class="glow"><circle cx="73" cy="104" r="70"></circle><circle cx="73" cy="104" r="38"></circle><circle cx="527" cy="104" r="70"></circle><circle cx="527" cy="104" r="38"></circle></g>`+torch(70,120)+torch(524,120);
-  $('bg').innerHTML=out;
+  const glow='<g class="glow"><circle cx="73" cy="104" r="70"></circle><circle cx="73" cy="104" r="38"></circle><circle cx="527" cy="104" r="70"></circle><circle cx="527" cy="104" r="38"></circle></g>';
+  $('c0').innerHTML=paint(C[0],W,H,u);
+  $('c1').innerHTML=paint(C[1],W,H,u)+glow+torch(70,120)+torch(524,120);
+  $('c2').innerHTML=paint(C[2],W,H,u);
+  // foreground: chunky close rocks framing the view
+  const FW=60,FH=27,F=Array.from({length:FH},()=>Array(FW).fill(null));
+  const pile=(ox,oy,n,sz)=>{for(let k=0;k<n;k++){const bx=ox+(rnd()-.5)*sz*1.6,by=oy+(rnd()-.5)*sz*.9,rr=sz*(.45+rnd()*.5);
+    for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const d=Math.hypot(x-bx,(y-by)*1.15);if(d<rr)F[y][x]=d>rr-1.3&&x-bx<0&&y-by<0?'#2a1f36':(d<rr*.55&&rnd()<.15?'#0f0b16':'#07050a')}}};
+  pile(4,FH+2,5,8+rnd()*3);pile(FW-4,FH+2,5,8+rnd()*3);pile(2,-2,3,6+rnd()*2);pile(FW-2,-3,3,6+rnd()*3);
+  for(let k=0;k<3;k++){const x=6+Math.floor(rnd()*(FW-12));if(Math.abs(x-30)<9)continue;const len=3+Math.floor(rnd()*4);for(let y=0;y<len;y++){const ww=Math.max(0,Math.round(1.5*(1-y/len)));for(let dx=-ww;dx<=ww;dx++)if(F[y][x+dx]!==undefined)F[y][x+dx]=dx<0&&ww>0?'#1c1426':'#07050a'}}
+  $('fg').innerHTML=paint(F,FW,FH,10);
 }
+let ptx=0,pty=0,pcx=0,pcy=0;
+addEventListener('pointermove',e=>{ptx=(e.clientX/innerWidth-.5)*2;pty=(e.clientY/innerHeight-.5)*2});
+{const K=[4,15,30,60],ids=['c0','c1','c2','fg'],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const dz=$('dust');for(let i=0;i<16;i++){const d=document.createElement('i');d.style.left=Math.random()*100+'%';d.style.top=(30+Math.random()*70)+'%';d.style.animationDuration=(6+Math.random()*8)+'s';d.style.animationDelay=(-Math.random()*10)+'s';if(Math.random()<.4){d.style.width=d.style.height='6px'}dz.appendChild(d)}
+ if(still)dz.hidden=true;
+ const loop=t=>{pcx+=(ptx-pcx)*.05;pcy+=(pty-pcy)*.05;const ix=still?0:Math.sin(t/1900)*.4,iy=still?0:Math.sin(t/2600)*.3,x=pcx+ix,y=pcy+iy;
+   ids.forEach((id,i)=>{$(id).style.translate=`${-x*K[i]}px ${-y*K[i]*.55}px`});$('svg').style.translate=`${-x*22}px ${-y*12}px`;requestAnimationFrame(loop)};
+ requestAnimationFrame(loop)}
 function loadEnemy(){
   const r=R[idx],k=KIND[r.kind];hp=r.t;used=new Set();hits=[];rs=performance.now();
   $('q').textContent=r.q;$('en').textContent=`Depth ${idx+1} · ${k.label} · ${r.boss}`;
@@ -409,7 +440,7 @@ function enter(){
   $('go').disabled=true;st.classList.add('entering');
   gate.animate([{transform:'scale(1)'},{transform:'scale(1.15)',offset:.25},{transform:'scale(16)'}],{duration:1400,easing:'cubic-bezier(.55,0,.85,.35)',fill:'forwards'});
   setTimeout(()=>{startRun();gate.getAnimations().forEach(a=>a.cancel());st.classList.remove('entering');$('go').disabled=false;
-    $('bg').animate([{transform:'scale(2.4)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:800,easing:'cubic-bezier(.2,.8,.3,1)'});
+    [['c0',1.6],['c1',2.4],['c2',3.4],['fg',5]].forEach(([id,k])=>$(id).animate([{transform:`scale(${k})`,opacity:0},{transform:'scale(1)',opacity:1}],{duration:900,easing:'cubic-bezier(.2,.8,.3,1)'}));
     $('svg').animate([{opacity:0},{opacity:0,offset:.5},{opacity:1}],{duration:800})},1350);
 }
 
@@ -443,7 +474,8 @@ function kill(){
 function walk(cb){
   hold=performance.now();$('svg').style.opacity=0;$('in').value='';
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const a=$('bg').animate(reduce?[{opacity:1},{opacity:.3},{opacity:1}]:[{transform:'scale(1)'},{transform:'scale(2.2)',opacity:.15,offset:.55},{transform:'scale(.9)',opacity:.15,offset:.56},{transform:'scale(1)',opacity:1}],{duration:950,easing:'ease-in-out'});
+  if(reduce)$('bg').animate([{opacity:1},{opacity:.3},{opacity:1}],{duration:950});
+  else{const sc=[1.6,2.4,3.6,6];['c0','c1','c2','fg'].forEach((id,i)=>$(id).animate([{transform:'scale(1)',opacity:1},{transform:`scale(${sc[i]})`,opacity:i?0:.25,offset:.55},{transform:'scale(.8)',opacity:0,offset:.56},{transform:'scale(1)',opacity:1}],{duration:950,easing:'ease-in-out'}))}
   setTimeout(()=>{$('svg').style.opacity=1;cb()},560);
 }
 function resume(){const d=performance.now()-hold;t0+=d;last+=d;hold=0;rs=performance.now();$('in').focus()}
