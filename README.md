@@ -10,7 +10,7 @@ A daily, time-based trivia dungeon crawl. Each day you head into a cave and figh
 - Each room gets darker as you go deeper; the final boss gets a wind-up intro (the clock pauses for it).
 - **Daily:** one run per day built from the prompt pool, the same for everyone, with a numbered share card.
 - **Unlimited:** a fresh random run from the pool every time.
-- The pool has 17 prompts: 8 mobs, 5 mini-bosses and 4 final bosses, each with its own pixel monster.
+- The pool has 27 prompts: 12 mobs, 8 mini-bosses and 7 final bosses, each with its own pixel monster.
 - At the end you get a shareable result card.
 
 Prompts, answer lists and rarity points are hand-made samples for testing.
