@@ -434,6 +434,8 @@ function drawGate(){
   const out=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(g[y][x])continue;const nb=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>g[y+dy]&&g[y+dy][x+dx]);if(nb)col[y][x]='#09060d'}
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!col[y][x])col[y][x]='#0e0b14';
   let svg=`<path fill="#0e0b14" fill-rule="evenodd" d="M-6000 -6000H6320V6230H-6000Z M0 0V${H*u}H${W*u}V0Z"></path>`;for(let y=0;y<H;y++){let x=0;while(x<W){const c=col[y][x];if(!c||c==='HOLE'){x++;continue}let x2=x;while(x2<W&&col[y][x2]===c)x2++;svg+=`<rect x="${x*u}" y="${y*u}" width="${(x2-x)*u}" height="${u}" fill="${c}"></rect>`;x=x2}}
+  let m='';for(let y=0;y<H;y++){let x=0;while(x<W){if(col[y][x]!=='HOLE'){x++;continue}let x2=x;while(x2<W&&col[y][x2]==='HOLE')x2++;m+=`<rect x="${x*u}" y="${y*u}" width="${(x2-x)*u}" height="${u}"></rect>`;x=x2}}
+  svg+=`<g class="mouth" id="mouth" fill="#030207">${m}<g class="eyes"><rect x="${27*u}" y="${31*u}" width="${u}" height="${u}"></rect><rect x="${31*u}" y="${31*u}" width="${u}" height="${u}"></rect></g></g>`;
   $('gate').innerHTML=svg;
 }
 drawGate();
@@ -442,10 +444,11 @@ function enter(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){startRun();return}
   $('go').disabled=true;noIntro=true;startRun(true);$('q').style.opacity=0;$('in').disabled=true;st.classList.add('entering');
   const D=1600,ease='cubic-bezier(.6,0,.75,.4)';
+  $('mouth').animate([{opacity:1},{opacity:1,offset:.3},{opacity:0,offset:.8},{opacity:0}],{duration:D,fill:'forwards'});
   gate.animate([{transform:'scale(1)'},{transform:'scale(1.12)',offset:.2},{transform:'scale(26)'}],{duration:D,easing:ease,fill:'forwards'});
   [['c0',1.25],['c1',1.5],['c2',1.8],['fg',2.4]].forEach(([id,k])=>$(id).animate([{transform:`scale(${1/k})`},{transform:`scale(${1/k})`,offset:.2},{transform:'scale(1)'}],{duration:D,easing:ease}));
   $('svg').animate([{transform:'scale(.55)'},{transform:'scale(.55)',offset:.2},{transform:'scale(1)'}],{duration:D,easing:ease});
-  setTimeout(()=>{st.hidden=true;gate.getAnimations().forEach(x=>x.cancel());st.classList.remove('entering');$('go').disabled=false;noIntro=false;$('in').disabled=false;$('q').style.opacity='';resume();intro(R[0],KIND[R[0].kind])},D);
+  setTimeout(()=>{st.hidden=true;gate.getAnimations().forEach(x=>x.cancel());$('mouth').getAnimations().forEach(x=>x.cancel());st.classList.remove('entering');$('go').disabled=false;noIntro=false;$('in').disabled=false;$('q').style.opacity='';resume();intro(R[0],KIND[R[0].kind])},D);
 }
 
 
