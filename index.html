@@ -534,7 +534,7 @@ function finish(){
   $('tm').textContent=fmt(tot);draw();pips();$('in').disabled=true;$('sb').disabled=true;
   banner(mode==='boss'?'Boss down!':'Finish!');
   const tag=runMode==='daily'?`#${daynum()-HORDLE_EPOCH}`:'Unlimited';
-  const share=`Hordle ${tag}\n${splits.map((s,i)=>`${KIND[R[i].kind].label}: ${s.hits.map(h=>EMO[tier(h.p)]).join('')} ${fmt(s.ms)}`).join('\n')}\n⏱ ${fmt(tot)} · 🔥 ${best} streak · ⚡ ${crits} crits`;
+  const share=`Hordle ${tag}\n${splits.map((s,i)=>`${KIND[R[i].kind].label}: ${s.hits.map(h=>EMO[tier(h.p)]).join('')} ${fmt(s.ms)}`).join('\n')}\n⏱ ${fmt(tot)} · 🔥 ${best} streak · ⚡ ${crits} crits\nmnoppee06.github.io/Hordle`;
   $('tot').textContent=fmt(tot);
   $('vp').textContent=tot<=par?`${((par-tot)/1000).toFixed(1)}s under par`:`${((tot-par)/1000).toFixed(1)}s over par`;
   const sh=$('share');sh.innerHTML=`<div class="hd">Hordle<span></span></div>${splits.map(()=>`<div class="row"><em></em><span class="e"></span><span class="t"></span></div>`).join('')}<div class="ft"><span></span><span></span></div>`;
