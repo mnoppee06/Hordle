@@ -619,7 +619,7 @@ function finishU(){
   const tot=elapsed(),rooms=splits.filter(Boolean).length,depth=idx+1,date=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'});
   let rec=0;try{rec=+localStorage.getItem('hordle-best-depth')||0;if(depth>rec)localStorage.setItem('hordle-best-depth',depth)}catch(e){}
   const last=splits.map((s,i)=>s&&{s,i}).filter(Boolean).slice(-4);
-  const share=`Hordle Unlimited\nFell at depth ${depth} · ${rooms} rooms cleared\n${last.map(({s,i})=>`${KIND[R[i].kind].label}: ${s.hits.map(h=>EMO[tier(h.p)]).join('')}`).join('\n')}\n⏱ ${fmt(tot)} · 🔥 ${best} streak · ⚡ ${crits} crits\nmnoppee06.github.io/Hordle`;
+  const share=`Hordle Unlimited\nFell at depth ${depth} · ${rooms} rooms cleared\n${last.map(({s,i})=>`${KIND[R[i].kind].label}: ${s.hits.map(h=>EMO[tier(h.p)]).join('')}`).join('\n')}\n⏱ ${fmt(tot)} · 🔥 ${best} streak · ⚡ ${crits} crits\nhttps://mnoppee06.github.io/Hordle`;
   document.querySelector('#done h2').textContent=`You fell at depth ${depth}`;
   $('tot').textContent=`${rooms} rooms`;$('vp').textContent=`Survived ${fmt(tot)}`+(depth>rec&&rec?` · new best (was depth ${rec})`:rec?` · best: depth ${Math.max(rec,depth)}`:'');
   const sh=$('share');sh.innerHTML=`<div class="hd">Hordle<span></span></div>${last.map(()=>`<div class="row"><em></em><span class="e"></span><span class="t"></span></div>`).join('')}<div class="ft"><span></span><span></span></div>`;
@@ -640,7 +640,7 @@ function finish(fell){
   $('tm').textContent=fmt(tot);draw();pips();$('in').disabled=true;$('sb').disabled=true;
   banner(mode==='boss'?'Boss down!':'Finish!');setTimeout(()=>SFX.play('win'),350);
   const tag=runMode==='daily'?`#${daynum()-HORDLE_EPOCH}`:'Unlimited';
-  const share=`Hordle ${tag}\n${splits.map((s,i)=>`${KIND[R[i].kind].label}: ${s.hits.map(h=>EMO[tier(h.p)]).join('')} ${fmt(s.ms)}`).join('\n')}\n⏱ ${fmt(tot)} · 🔥 ${best} streak · ⚡ ${crits} crits\nmnoppee06.github.io/Hordle`;
+  const share=`Hordle ${tag}\n${splits.map((s,i)=>`${KIND[R[i].kind].label}: ${s.hits.map(h=>EMO[tier(h.p)]).join('')} ${fmt(s.ms)}`).join('\n')}\n⏱ ${fmt(tot)} · 🔥 ${best} streak · ⚡ ${crits} crits\nhttps://mnoppee06.github.io/Hordle`;
   $('tot').textContent=fmt(tot);
   $('vp').textContent=tot<=par?`${((par-tot)/1000).toFixed(1)}s under par`:`${((tot-par)/1000).toFixed(1)}s over par`;
   const sh=$('share');sh.innerHTML=`<div class="hd">Hordle<span></span></div>${splits.map(()=>`<div class="row"><em></em><span class="e"></span><span class="t"></span></div>`).join('')}<div class="ft"><span></span><span></span></div>`;
