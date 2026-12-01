@@ -8,7 +8,9 @@ A daily, time-based trivia dungeon crawl. Each day you head into a cave and figh
 - Chain three answers worth 3+ points to start crits (1.5x) until a common answer breaks it.
 - Wrong guesses cost nothing, and small typos are autocorrected.
 - Each room gets darker as you go deeper; the final boss gets a wind-up intro (the clock pauses for it).
-- Prompt sets rotate by date, so everyone plays the same run each day.
+- **Daily:** one run per day built from the prompt pool, the same for everyone, with a numbered share card.
+- **Unlimited:** a fresh random run from the pool every time.
+- The pool has 17 prompts: 8 mobs, 5 mini-bosses and 4 final bosses, each with its own pixel monster.
 - At the end you get a shareable result card.
 
 Prompts, answer lists and rarity points are hand-made samples for testing.

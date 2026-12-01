@@ -242,7 +242,7 @@ body[data-skin=arcade] .warn span{font-size:clamp(20px,4.6vw,46px);text-shadow:4
   <svg class="gate" id="gate" viewBox="0 0 320 230" shape-rendering="crispEdges" aria-hidden="true"></svg>
   <h1>Hordle</h1>
   <p class="tag">Four rooms. One clock. Name your way down.</p>
-    <button class="go lg" id="go">Enter</button>
+    <div class="btns"><button class="go lg" id="go">Daily</button><button class="ghostbtn" id="goU">Unlimited</button></div>
   <details class="how"><summary>How to play</summary><p>Each room has a monster and a prompt. Type answers to hit it: rare answers hit harder. Answer within 5 seconds to stack a streak, chain 3 answers worth 3+ points for crits. Wrong guesses cost nothing. Lowest total time wins.</p></details>
 </div></div>
 
@@ -251,7 +251,7 @@ body[data-skin=arcade] .warn span{font-size:clamp(20px,4.6vw,46px);text-shadow:4
   <div class="bigtime" id="tot"></div>
   <p id="vp"></p>
   <div class="share" id="share"></div>
-  <div class="btns"><button class="go" id="cp">Copy result</button><button class="ghostbtn" id="ag">Play again</button></div>
+  <div class="btns"><button class="go" id="cp">Copy result</button><button class="ghostbtn" id="ag">Play again</button><button class="ghostbtn" id="un">Try Unlimited</button></div>
   <table class="res" id="res"><tbody></tbody></table>
   <div class="lbl">Deep cuts you missed</div>
   <ul class="missed" id="missed"></ul>
@@ -271,6 +271,26 @@ const DAYS={1:[
  {q:'Name fast food chains',kind:'final',t:50,par:55,col:'#e8a33a',boss:'The Combo Meal',A:'McDonald\'s|1|mcdonalds,mcd,maccas;Burger King|1|bk;Wendy\'s|1|wendys;Taco Bell|1;KFC|1|kentucky fried chicken;Subway|1;Chick-fil-A|1|chick fil a,chickfila;Domino\'s|2|dominos;Pizza Hut|2;Starbucks|2;Dunkin\'|2|dunkin,dunkin donuts;Popeyes|2;Chipotle|2;Five Guys|2;Sonic|2;Arby\'s|2|arbys;In-N-Out|2|in n out,in and out;Dairy Queen|2|dq;Jack in the Box|3;Panda Express|3;Papa John\'s|3|papa johns;Little Caesars|3;Shake Shack|3;Wingstop|3;Whataburger|3;Raising Cane\'s|3|canes,raising canes;Jimmy John\'s|3|jimmy johns;Panera|3|panera bread;Culver\'s|4|culvers;Carl\'s Jr|4|carls jr;Hardee\'s|4|hardees;White Castle|4;Del Taco|4;Church\'s Chicken|4|churchs;Zaxby\'s|4|zaxbys;Bojangles|4;Jersey Mike\'s|4|jersey mikes;Firehouse Subs|4;Qdoba|4;Steak \'n Shake|4|steak n shake;Tim Hortons|4|timmies;Baskin-Robbins|4|baskin robbins;Krispy Kreme|4;Checkers|5;Rally\'s|5|rallys;Krystal|5;El Pollo Loco|5;Long John Silver\'s|5|long john silvers;A&W|5|a and w;Freddy\'s|5|freddys;Smashburger|5;Moe\'s|5|moes;Pret A Manger|5|pret;Nando\'s|5|nandos;Jollibee|5;Sbarro|5;Auntie Anne\'s|5|auntie annes;Cinnabon|5;Wienerschnitzel|6;Cook Out|6|cookout;Portillo\'s|6|portillos;Taco John\'s|6|taco johns;Greggs|6;Wahlburgers|6;The Habit|6|habit burger;Pinkberry|6;Hungry Jack\'s|7|hungry jacks;Harvey\'s|7|harveys;Mary Brown\'s|7|mary browns;Mos Burger|7;Lotteria|7;Wimpy|7;Quick|7;Pollo Campero|7|campero;Fazoli\'s|7|fazolis;Taco Cabana|7;Max Burgers|8|max;Supermac\'s|8|supermacs;Chester\'s|8|chesters;Runza|8;Golden Krust|8;Lee\'s Famous Recipe|8|lees famous recipe;Rax|9;Burger Chef|9'}
 
 ]};
+const NEWP=[
+ {q:'Name pizza toppings',kind:'mob',t:10,par:14,boss:'Hot Slice',spr:'pizza',A:"Pepperoni|1;Cheese|1|extra cheese;Mushroom|1|mushrooms;Sausage|1;Onion|1|onions;Pineapple|1;Olive|1|olives,black olives;Bacon|1;Ham|1;Green Pepper|1|peppers,bell pepper;Tomato|2;Chicken|2;Spinach|2;Jalapeño|2|jalapeno,jalapenos;Basil|2;Garlic|2;Beef|2|ground beef;Anchovy|3|anchovies;Meatball|3|meatballs;Feta|3;Ricotta|3;Salami|3;Red Onion|3;Artichoke|4|artichoke hearts;Arugula|4|rocket;Prosciutto|4;Banana Peppers|4;Buffalo Chicken|4;BBQ Chicken|4;Pesto|4;Sun-Dried Tomato|5|sundried tomato,sun dried tomato;Goat Cheese|5;Corn|5;Egg|5;Eggplant|5|aubergine;Zucchini|5;Broccoli|5;Shrimp|5|prawns;Capers|6;Hot Honey|6;Gorgonzola|6;Potato|6;Truffle|6;Tuna|6;Burrata|6;Chorizo|6;Pancetta|6;Soppressata|7;Clams|7;Fig|7|figs;Kimchi|7;Calamari|7;Fontina|7;Nduja|8|'nduja;Pistachio|8;Mortadella|8;Guanciale|8;Speck|8;Brussels Sprouts|8;Pear|8;Mango|8"},
+ {q:'Name musical instruments',kind:'mob',t:12,par:18,boss:'Drum Major',spr:'drum',A:"Guitar|1;Piano|1;Drums|1|drum;Violin|1;Flute|1;Trumpet|1;Saxophone|1|sax;Bass|1|bass guitar;Clarinet|2;Cello|2;Harp|2;Ukulele|2;Trombone|2;Keyboard|2;Tuba|2;Harmonica|2;Tambourine|2;Triangle|2;Banjo|3;Accordion|3;Xylophone|3;Oboe|3;French Horn|3|horn;Viola|3;Double Bass|3|upright bass;Organ|3;Synthesizer|3|synth;Bagpipes|3|bagpipe;Cymbals|3|cymbal;Recorder|3;Mandolin|4;Bongos|4|bongo;Piccolo|4;Bassoon|4;Sitar|4;Marimba|4;Kazoo|4;Cowbell|4;Glockenspiel|5;Didgeridoo|5;Timpani|5;Lute|5;Harpsichord|5;Steel Drum|5|steelpan;Castanets|5;Djembe|6;Tabla|6;Koto|6;Theremin|6;Kalimba|6;Cajón|6|cajon;Balalaika|6;Ocarina|6;Erhu|7;Shamisen|7;Oud|7;Zither|7;Dulcimer|7;Melodica|7;Hurdy-Gurdy|8|hurdy gurdy;Guzheng|8;Pipa|8;Bouzouki|8;Shakuhachi|8;Handpan|8|hang drum;Sarangi|9;Mbira|9;Kora|9;Duduk|9"},
+ {q:'Name sports',kind:'mob',t:8,par:12,boss:'Ball Hog',spr:'ball',A:"Soccer|1|football;American Football|1|nfl;Basketball|1;Baseball|1;Tennis|1;Golf|1;Hockey|1|ice hockey;Volleyball|1;Swimming|1;Boxing|2;Cricket|2;Rugby|2;Track|2|athletics,running;Wrestling|2;Skiing|2;Softball|2;Gymnastics|2;Cycling|2;Lacrosse|3;Badminton|3;Table Tennis|3|ping pong;Surfing|3;Snowboarding|3;Rowing|3;Archery|3;Bowling|3;Skateboarding|3;Fencing|4;Water Polo|4;Handball|4;Diving|4;Curling|4;Sailing|4;Karate|4;Pickleball|4;Rock Climbing|4|climbing;Squash|5;Polo|5;Judo|5;Taekwondo|5;Triathlon|5;Ultimate Frisbee|5|ultimate;Dodgeball|5;Bobsled|6|bobsleigh;Luge|6;Netball|6;Racquetball|6;Sumo|6;Cornhole|6;Biathlon|7;Skeleton|7;Modern Pentathlon|7|pentathlon;Kendo|7;Kabaddi|8;Hurling|8;Sepak Takraw|9;Jai Alai|9;Korfball|9;Bandy|9;Shinty|9"},
+ {q:'Name ocean animals',kind:'mob',t:12,par:18,boss:'Big Fish',spr:'fish',A:"Shark|1;Whale|1;Dolphin|1;Octopus|1;Jellyfish|1;Starfish|1|sea star;Crab|1;Sea Turtle|1|turtle;Seal|1;Lobster|2;Squid|2;Clownfish|2;Shrimp|2;Stingray|2|ray;Sea Lion|2;Orca|2|killer whale;Seahorse|2;Eel|2;Tuna|2;Penguin|3;Walrus|3;Manatee|3;Coral|3;Sea Urchin|3|urchin;Swordfish|3;Pufferfish|3|puffer fish,blowfish;Manta Ray|3;Clam|3;Oyster|3;Barracuda|4;Hammerhead|4;Narwhal|4;Anglerfish|4;Beluga|4;Sea Cucumber|4;Mussel|4;Plankton|4;Marlin|4;Cod|4;Anemone|4|sea anemone;Sea Otter|4|otter;Krill|5;Halibut|5;Barnacle|5;Moray Eel|5|moray;Cuttlefish|5;Nautilus|5;Lionfish|5;Grouper|5;Flounder|5;Sardine|5;Anchovy|5;Dugong|6;Sunfish|6|mola mola;Mahi-Mahi|6|mahi mahi;Blobfish|6;Remora|6;Triggerfish|6;Hagfish|7;Lamprey|7;Oarfish|7;Nudibranch|7;Goblin Shark|7;Giant Isopod|7|isopod;Wrasse|7;Sea Butterfly|8;Vaquita|8;Sea Pig|8;Sea Spider|8;Coelacanth|8;Frilled Shark|8;Gulper Eel|8;Sea Angel|8;Siphonophore|9;Wobbegong|9"},
+ {q:'Name capital cities',kind:'mini',t:22,par:30,boss:'The Cartographer',spr:'globe',A:"Paris|1;London|1;Tokyo|1;Washington|1|washington dc;Rome|1;Berlin|1;Madrid|1;Beijing|1;Moscow|1;Ottawa|2;Mexico City|2;Cairo|2;Seoul|2;New Delhi|2|delhi;Athens|2;Dublin|2;Lisbon|2;Vienna|2;Amsterdam|2;Brussels|2;Stockholm|2;Oslo|2;Copenhagen|2;Bangkok|2;Canberra|3;Helsinki|3;Warsaw|3;Prague|3;Budapest|3;Buenos Aires|3;Lima|3;Santiago|3;Bogotá|3|bogota;Havana|3;Baghdad|3;Jerusalem|3;Manila|3;Jakarta|3;Brasília|4|brasilia;Caracas|4;Nairobi|4;Ankara|4;Tehran|4;Riyadh|4;Kabul|4;Islamabad|4;Hanoi|4;Kuala Lumpur|4;Wellington|4;Kyiv|4|kiev;Pretoria|5;Abuja|5;Reykjavik|5;Bern|5;Bucharest|5;Sofia|5;Belgrade|5;Zagreb|5;Abu Dhabi|5;Damascus|5;San Juan|5;Panama City|5;Ljubljana|6;Bratislava|6;Vilnius|6;Riga|6;Tallinn|6;Minsk|6;Tbilisi|6;Kathmandu|6;Dhaka|6;Colombo|6;Montevideo|6;La Paz|6|sucre;Quito|6;Addis Ababa|6;Accra|6;Tripoli|6;Tunis|6;Algiers|6;Rabat|6;Doha|6;Amman|6;Beirut|6;Kuwait City|6;Luxembourg|6;Kingston|6;Santo Domingo|6;San José|6|san jose;Guatemala City|6;Nassau|6;Chisinau|7;Yerevan|7;Baku|7;Astana|7;Tashkent|7;Ulaanbaatar|7|ulan bator;Malé|7|male;Phnom Penh|7;Asunción|7|asuncion;Kampala|7;Kigali|7;Lusaka|7;Harare|7;Dakar|7;Khartoum|7;Muscat|7;Valletta|7;Nicosia|7;Tirana|7;Sarajevo|7;Monaco|7;Port-au-Prince|7|port au prince;Managua|7;San Salvador|7;Bishkek|8;Dushanbe|8;Ashgabat|8;Thimphu|8;Vientiane|8;Port Moresby|8;Suva|8;Georgetown|8;Dodoma|8;Gaborone|8;Windhoek|8;Maputo|8;Antananarivo|8;Bamako|8;Ouagadougou|8;Manama|8;Sanaa|8|sana'a;Podgorica|8;Skopje|8;Pristina|8;Vaduz|8;Tegucigalpa|8;Naypyidaw|9;Dili|9;Apia|9;Nuku'alofa|9|nukualofa;Funafuti|9;Majuro|9;Ngerulmud|9;Paramaribo|9;Niamey|9;N'Djamena|9|ndjamena;Belmopan|9"},
+ {q:'Name car brands',kind:'mini',t:22,par:30,boss:'Gearhead',spr:'car',A:"Toyota|1;Ford|1;Honda|1;BMW|1;Mercedes|1|mercedes-benz,mercedes benz;Chevrolet|1|chevy;Tesla|1;Audi|1;Volkswagen|1|vw;Nissan|1;Ferrari|2;Lamborghini|2;Porsche|2;Hyundai|2;Kia|2;Jeep|2;Subaru|2;Mazda|2;Lexus|2;Dodge|2;Volvo|2;Jaguar|3;Land Rover|3|range rover;Cadillac|3;GMC|3;Ram|3;Buick|3;Chrysler|3;Mitsubishi|3;Fiat|3;Mini|3;Bentley|3;Rolls-Royce|3|rolls royce;Maserati|3;Aston Martin|3;Acura|3;Infiniti|3;Lincoln|3;Bugatti|3;McLaren|3;Alfa Romeo|4;Genesis|4;Peugeot|4;Renault|4;Rivian|4;Suzuki|4;Pontiac|4;Hummer|4;Citroën|5|citroen;Skoda|5;Seat|5;Polestar|5;Lucid|5;Pagani|5;Koenigsegg|5;Lotus|5;Saab|5;Smart|5;Opel|5;BYD|5;Saturn|5;Oldsmobile|5;Plymouth|5;Mercury|5;DeLorean|5;Vauxhall|6;Dacia|6;Lada|6;Geely|6;Nio|6;Tata|6;Mahindra|6;Holden|6;Scion|6;Datsun|6;Daewoo|6;Proton|7;Chery|7;Great Wall|7;Lancia|7;Abarth|7;Cupra|7;Alpine|7;Morgan|7;Rimac|7;Studebaker|7;AMC|7;Fisker|7;Perodua|8;Haval|8;TVR|8;Caterham|8;Spyker|8;Zagato|8;Packard|8;Hudson|8;Tucker|8;Xpeng|8;Hongqi|8;Hispano Suiza|9"},
+ {q:'Name chemical elements',kind:'mini',t:22,par:30,boss:'Mad Flask',spr:'flask',A:"Hydrogen|1;Oxygen|1;Carbon|1;Helium|1;Nitrogen|1;Gold|1;Iron|1;Silver|1;Copper|1;Sodium|2;Calcium|2;Aluminum|2|aluminium;Lead|2;Neon|2;Uranium|2;Chlorine|2;Potassium|2;Mercury|2;Zinc|2;Lithium|2;Magnesium|2;Platinum|2;Sulfur|2|sulphur;Silicon|2;Phosphorus|3;Tin|3;Nickel|3;Titanium|3;Plutonium|3;Argon|3;Iodine|3;Fluorine|3;Cobalt|3;Radon|4;Chromium|4;Tungsten|4;Krypton|4;Xenon|4;Boron|4;Beryllium|4;Manganese|4;Arsenic|4;Radium|4;Bromine|5;Cesium|5|caesium;Barium|5;Bismuth|5;Palladium|5;Selenium|5;Gallium|5;Polonium|5;Germanium|6;Strontium|6;Vanadium|6;Cadmium|6;Antimony|6;Thorium|6;Francium|6;Osmium|6;Iridium|6;Rhodium|6;Molybdenum|6;Zirconium|6;Rubidium|6;Neodymium|6;Tellurium|7;Indium|7;Scandium|7;Yttrium|7;Niobium|7;Technetium|7;Ruthenium|7;Hafnium|7;Tantalum|7;Rhenium|7;Thallium|7;Lanthanum|7;Cerium|7;Europium|7;Gadolinium|7;Americium|7;Curium|7;Einsteinium|7;Neptunium|7;Californium|7;Nobelium|8;Promethium|8;Praseodymium|8;Samarium|8;Terbium|8;Dysprosium|8;Holmium|8;Erbium|8;Thulium|8;Ytterbium|8;Lutetium|8;Actinium|8;Protactinium|8;Berkelium|8;Fermium|8;Mendelevium|8;Lawrencium|8;Astatine|8;Rutherfordium|8;Dubnium|8;Seaborgium|8;Bohrium|8;Hassium|9;Meitnerium|9;Darmstadtium|9;Roentgenium|9;Copernicium|9;Nihonium|9;Flerovium|9;Moscovium|9;Livermorium|9;Tennessine|9;Oganesson|9"},
+ {q:'Name cheeses',kind:'final',t:50,par:55,boss:'The Big Cheese',spr:'cheese',A:"Cheddar|1;Mozzarella|1;Parmesan|1|parmigiano reggiano,parmigiano;Swiss|1;Brie|1;American|1;Provolone|2;Gouda|2;Feta|2;Pepper Jack|2;Colby|2;Monterey Jack|2|jack;Cream Cheese|2;Cottage Cheese|2;Ricotta|2;Blue Cheese|2|blue;Camembert|3;Goat Cheese|3|chevre;Gruyère|3|gruyere;Havarti|3;Muenster|3|munster;Manchego|3;Halloumi|3;Mascarpone|3;Gorgonzola|3;Burrata|3;String Cheese|3;Velveeta|3;Colby Jack|3;Pecorino|4|pecorino romano;Roquefort|4;Stilton|4;Asiago|4;Emmental|4|emmentaler;Fontina|4;Edam|4;Paneer|4;Queso Fresco|4;Romano|4;Jarlsberg|5;Limburger|5;Raclette|5;Comté|5|comte;Cotija|5;Oaxaca|5;Boursin|5;Wensleydale|5;Cheese Curds|5|curds;Taleggio|6;Port Salut|6;Red Leicester|6;Double Gloucester|6;Leerdammer|6;Labneh|6;Quark|6;Caerphilly|7;Lancashire|7;Cheshire|7;Mimolette|7;Époisses|7|epoisses;Reblochon|7;Morbier|7;Tomme|7;Beaufort|7;Robiola|7;Scamorza|7;Tilsit|7;Cambozola|7;Appenzeller|7;Brunost|7|gjetost;Manouri|8;Kefalotyri|8;Graviera|8;Saint-Nectaire|8|saint nectaire;Bleu d'Auvergne|8|bleu dauvergne;Cabrales|8;Idiazabal|8;Mahón|8|mahon;Stracchino|8;Caciocavallo|8;Casu Marzu|8;Akkawi|8;Bryndza|8;Butterkäse|8|butterkase;Tête de Moine|8|tete de moine;Vacherin|8;Brick|8|brick cheese;Humboldt Fog|8;Kashkaval|8;Tetilla|9;Torta del Casar|9;Castelmagno|9;Bitto|9;Fiore Sardo|9;Nabulsi|9;Sulguni|9;Oscypek|9;Liptauer|9;Teleme|9"},
+ {q:'Name dinosaurs',kind:'final',t:50,par:55,boss:'Rex',spr:'dino',A:"Tyrannosaurus Rex|1|t rex,trex,tyrannosaurus;Triceratops|1;Velociraptor|1|raptor;Stegosaurus|1;Brachiosaurus|1;Pterodactyl|2;Spinosaurus|2;Ankylosaurus|2;Diplodocus|2;Allosaurus|2;Brontosaurus|2;Pteranodon|3;Parasaurolophus|3;Iguanodon|3;Apatosaurus|3;Dilophosaurus|3;Pachycephalosaurus|3;Mosasaurus|3;Carnotaurus|3;Gallimimus|4;Compsognathus|4;Giganotosaurus|4;Archaeopteryx|4;Plesiosaurus|4|plesiosaur;Megalosaurus|4;Deinonychus|4;Oviraptor|4;Utahraptor|4;Argentinosaurus|4;Baryonyx|5;Therizinosaurus|5;Dimetrodon|5;Microraptor|5;Corythosaurus|5;Edmontosaurus|5;Styracosaurus|5;Protoceratops|5;Maiasaura|5;Troodon|5;Coelophysis|5;Carcharodontosaurus|5;Quetzalcoatlus|5;Ceratosaurus|5;Albertosaurus|5;Suchomimus|6;Gorgosaurus|6;Daspletosaurus|6;Tarbosaurus|6;Herrerasaurus|6;Eoraptor|6;Plateosaurus|6;Mamenchisaurus|6;Dreadnoughtus|6;Patagotitan|6;Nodosaurus|6;Kentrosaurus|6;Amargasaurus|6;Lambeosaurus|6;Hadrosaurus|6;Psittacosaurus|6;Pentaceratops|6;Sauropelta|7;Euoplocephalus|7;Ouranosaurus|7;Saurolophus|7;Chasmosaurus|7;Einiosaurus|7;Pachyrhinosaurus|7;Kosmoceratops|7;Sinosauropteryx|7;Yutyrannus|7;Irritator|7;Majungasaurus|7;Torvosaurus|7;Megaraptor|7;Deinocheirus|7;Nigersaurus|7;Muttaburrasaurus|8;Minmi|8;Leaellynasaura|8;Nasutoceratops|8;Guanlong|8;Dilong|8;Concavenator|8;Rugops|8;Abelisaurus|8;Mapusaurus|8;Nothronychus|8;Mononykus|8;Anchiornis|8;Shantungosaurus|8;Sinornithosaurus|8;Masiakasaurus|8;Austroraptor|8;Halszkaraptor|9;Mei Long|9;Shuvuuia|9;Epidexipteryx|9;Yi Qi|9;Tsintaosaurus|9;Zuniceratops|9;Spinophorosaurus|9;Achillobator|9;Balaur|9;Zalmoxes|9"}
+
+];
+const POOL=[...DAYS[1],...DAYS[2],...NEWP];
+const daynum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const HORDLE_EPOCH=20787;
+let runMode='daily',runSeed=0;
+function pickRun(seed){let s=seed*9973+7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  const pick=(kind,n)=>{const a=POOL.filter(p=>p.kind===kind).slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
+  return [...pick('mob',2),...pick('mini',1),...pick('final',1)]}
+function newRun(m){runMode=m;runSeed=m==='daily'?daynum():Math.floor(Math.random()*1e6)+1e5;R=build(pickRun(runSeed))}
 const KIND={mob:{label:'Mob',size:.55},mini:{label:'Mini-boss',size:.8},final:{label:'Final boss',size:1.12}};
 const WIN=5000,STEP=.25,MAXM=3,CHAIN=3,CRITX=1.5;
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,'and').replace(/[^a-z0-9]/g,'').replace(/^the(?=.{3})/,'');
@@ -297,12 +317,21 @@ meal:[".....y..y..y......",".....yyyyyyy......","...tttttttttttt...","..ttwttttt
 paint:["....mmmm....","..mmmmmmmm..",".mmmmmmmmmm.","mmwwmmmmwwmm","mmwkmmmmwkmm","mmmmmmmmmmmm","mmmmkkkkmmmm","mmmmmmmmmmmm",".mm.mmmm.mm.",".m...mm...m.",".m....m....."],
 fly:[".ll......g.ll.","llll....g.llll","lllll.rrrlllll",".lllrrrrrrlll.","...rrrrrrrrr..","..rrwwrrrwwrr.","..rrwkrrrwkrr.","..rrrrrrrrrrr.","..rrrrkkkrrrr.","...rrrrrrrrr..","....rrrrrrr...",".....rr.rr...."],
 euro:["...y..y..y....","..y........y..","....uuuuuu....","..uuuuuuuuuu..",".ukkuuuuuukku.",".uuwwuuuuwwuu.",".uuwkuuuuwkuu.",".uuuuuuuuuuuu.",".uuuukkkkuuuu.",".uuuuuwwuuuuu.",".uuuuuuruuuuu.","..uuuuurruuu..","...uuuuuuuu..."],
+pizza:["tttttttttttttt","tttttttttttttt",".yyyyryyyyyry.",".yrryyyyyyrry.",".yywwyyyywwyy.","..ywkyyyywky..","..yyyyyyyyyy..","...yyykkyyy...","...yyryyyyy...","....yyyyry....","....yyyyyy....",".....yyyy.....","......yy......"],
+drum:["..k........k..","...k......k...","..wwwwwwwwww..",".wwwwwwwwwwww.",".yyyyyyyyyyyy.",".rrrrrrrrrrrr.",".rrwwrrrrwwrr.",".rrwkrrrrwkrr.",".ryrrrrrrrryr.",".rryrrkkrryrr.",".rrryrrrryrrr.",".rrrryyyyrrrr.",".yyyyyyyyyyyy.","..rrrrrrrrrr.."],
+ball:[".....oooo.....","...oookoooo...","..ooookooooo..",".oowwokooowwo.",".oowkokooowko.","kkkkkkkkkkkkkk",".oooookoooooo.",".ooooookkoooo.","..ooookooooo..","...oookoooo...",".....oooo....."],
+fish:["......uu......","...llllllll...","..llllllllll.u",".llwwllllllluu",".llwkllllllluu","lllllllllllll.","lkklllllllllll",".llllllllllll.","..llllllllll.u","...llllllll...","......uu......"],
+globe:[".....uuuu.....","...uugguuuu...","..uuggguuggu..",".uuugguuugggu.",".uwwguuuuwwgu.","uuwkuuuuuwkuuu","uugguuuuuuuggu","uuuuukkkkuuuuu",".uuuuuuuuuuuu.","..uugguuuuuu..","...uuuuggu....",".....uuuu.....","......kk......","....kkkkkk...."],
+car:[".....rrrrrrr......","....rlllrlllr.....","...rllllrllllr....","rrrrrrrrrrrrrrrrr.","rwwrrrrrrrrrrrrwwr","rwkrrrrrrrrrrrrwkr","rrrrrrrrrrrrrrrrrr","rrrrkkkkkkkkrrrrrr",".kkk.......kkk....","kkwkk.....kkwkk...",".kkk.......kkk...."],
+flask:["....kkkk....",".....ll.....",".....ll.....","....llll....","...llllll...","..gggggggg..",".ggwwggwwgg.",".ggwkggwkgg.","gggggggggggg","ggggkkkkgggg","gyggggggyggg",".gggggggggg.","..gggggggg.."],
+cheese:["...........yyyy.","........yyyyyyy.",".....yyyyyyyyyyy","..yyyyyyyyyyyyyy","tttttttttttttttt","ytyyywwyyywwyyty","yyyyywkyyywkyyyy","yttyyyyyyyyyytty","yyyyyykkkkyyyyyy","ytyyyywwwwyyytyy","yyyyyyyyyyyyyyyy","tttttttttttttttt"],
+dino:["..gggggg..........",".gggggggg.........",".gwkgggggg........","gggggggggg........","gkwkwkgggg........","gggggggggg.....g..","....gggggggg..gg..","...ggggggggggggg..","..gkgggggggggggg..","...ggggggggggg....","....ggg...ggg.....","....gg.....gg.....","...kgg.....kgg...."],
 hype:["....rrrrrrrr....","...rrrrrrrrrr...","..rrrrrrrrrrrrr.","...oooooooooo...","..oooooooooooo..",".okkkkkookkkkko.",".okkwkkookkwkko.",".oooooooooooooo.",".oooookkkkoooo..",".ooooooooooooo..",".oyoooooooooyo..",".ooyoooooooyoo..",".oooyyyyyyyooo..","..oooooooooooo..","...oooooooooo..."]};
 const SPR={'Name colours':'paint','Name fruits':'fly','Name countries in Europe':'euro','Name clothing brands':'hype','Name vegetables':'sprout','Name dog breeds':'dog','Name US states':'sum','Name fast food chains':'meal'};
 const PAL={arcade:{g:'#7bc043',o:'#f28a30',w:'#ffffff',k:'#101820',b:'#8a5a2b',c:'#e3b77a',p:'#3ec1d3',u:'#2a4fd6',r:'#f25f5c',y:'#f2c14e',d:'#5a3220',m:'#b388ff',l:'#9fe3ff',t:'#e8a33a'},
 night:{g:'#00c2a8',o:'#ff48b0',w:'#fff3d6',k:'#111015',b:'#ffd23f',c:'#ff48b0',p:'#00c2a8',u:'#ff48b0',r:'#ffd23f',y:'#ffd23f',d:'#ff48b0',m:'#00c2a8',l:'#fff3d6',t:'#ffd23f'}};
 let skin='arcade';
-function sprite(){const r=R[idx],rows=SP[(r&&SPR[r.q])||'meal'],pal=PAL[skin],cols=Math.max(...rows.map(x=>x.length)),u=Math.floor(200/Math.max(rows.length,cols*.8)),w=cols*u,x0=Math.round(300-w/2),y0=232-rows.length*u;
+function sprite(){const r=R[idx],rows=SP[(r&&(r.spr||SPR[r.q]))||'meal'],pal=PAL[skin],cols=Math.max(...rows.map(x=>x.length)),u=Math.floor(200/Math.max(rows.length,cols*.8)),w=cols*u,x0=Math.round(300-w/2),y0=232-rows.length*u;
   let s=`<rect x="${x0+u}" y="232" width="${w-2*u}" height="${Math.round(u*.7)}" fill="#000" opacity=".45"></rect>`;
   rows.forEach((row,y)=>{let x=0;while(x<row.length){const c=row[x];if(!pal[c]){x++;continue}let x2=x;while(x2<row.length&&row[x2]===c)x2++;s+=`<rect x="${x0+x*u}" y="${y0+y*u}" width="${(x2-x)*u+.5}" height="${u+.5}" fill="${pal[c]}"></rect>`;x=x2}});
   $('boss').innerHTML=s}
@@ -398,21 +427,21 @@ addEventListener('pointermove',e=>{ptx=(e.clientX/innerWidth-.5)*2;pty=(e.client
 function loadEnemy(){
   const r=R[idx],k=KIND[r.kind];hp=r.t;used=new Set();hits=[];rs=performance.now();
   $('q').textContent=r.q;$('en').textContent=`Depth ${idx+1} · ${k.label} · ${r.boss}`;
-  const bg=$('bg');drawCave(day*10+idx);bg.classList.toggle('final',r.kind==='final');bg.style.filter=`brightness(${Math.max(.35,1-idx*.2)})`;
+  const bg=$('bg');drawCave(runSeed*10+idx);bg.classList.toggle('final',r.kind==='final');bg.style.filter=`brightness(${Math.max(.35,1-idx*.2)})`;
   $('bsz').setAttribute('transform',`translate(300 232) scale(${k.size}) translate(-300 -232)`);
   sprite();
   $('feed').innerHTML='';pips();draw();if(!noIntro)intro(r,k);
 }
-let noIntro=false;
+let noIntro=false,keepRun=false;
 function startRun(entering){
   hold=0;$('warn').hidden=true;$('stage').classList.remove('rumble');$('svg').style.opacity=1;
-  R=build(DAYS[day]);idx=0;splits=[];best=0;streak=0;last=0;chain=0;crits=0;
+  if(!keepRun)newRun(runMode);keepRun=false;idx=0;splits=[];best=0;streak=0;last=0;chain=0;crits=0;
   if(!entering)$('start').hidden=true;$('done').hidden=true;$('msg').textContent='';run=true;loadEnemy();
   $('in').disabled=false;$('sb').disabled=false;$('in').value='';$('in').focus();
   t0=performance.now();rs=t0;cancelAnimationFrame(raf);tick();
   if(entering)hold=performance.now();
 }
-$('go').onclick=enter;
+$('go').onclick=()=>enter('daily');
 function drawGate(){
   const W=64,H=46,u=5;let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const hash=(a,b)=>{let h=(a*374761393+b*668265263)^0x5bd1e995;h=(h^(h>>>13))*1274126177;return (h^(h>>>16))>>>0};
@@ -439,16 +468,18 @@ function drawGate(){
   $('gate').innerHTML=svg;
 }
 drawGate();
-function enter(){
+$('goU').onclick=()=>enter('unlimited');
+function enter(m){
+  if(m!==runMode||m==='unlimited'){newRun(m);drawCave(runSeed*10);idx=0;hp=R[0].t;sprite()}keepRun=true;
   const st=$('start'),gate=$('gate');
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){startRun();return}
-  $('go').disabled=true;noIntro=true;startRun(true);$('q').style.opacity=0;$('in').disabled=true;st.classList.add('entering');
+  $('go').disabled=true;$('goU').disabled=true;noIntro=true;startRun(true);$('q').style.opacity=0;$('in').disabled=true;st.classList.add('entering');
   const D=1600,ease='cubic-bezier(.6,0,.75,.4)';
   $('mouth').animate([{opacity:1},{opacity:1,offset:.3},{opacity:0,offset:.8},{opacity:0}],{duration:D,fill:'forwards'});
   gate.animate([{transform:'scale(1)'},{transform:'scale(1.12)',offset:.2},{transform:'scale(26)'}],{duration:D,easing:ease,fill:'forwards'});
   [['c0',1.25],['c1',1.5],['c2',1.8],['fg',2.4]].forEach(([id,k])=>$(id).animate([{transform:`scale(${1/k})`},{transform:`scale(${1/k})`,offset:.2},{transform:'scale(1)'}],{duration:D,easing:ease}));
   $('svg').animate([{transform:'scale(.55)'},{transform:'scale(.55)',offset:.2},{transform:'scale(1)'}],{duration:D,easing:ease});
-  setTimeout(()=>{st.hidden=true;gate.getAnimations().forEach(x=>x.cancel());$('mouth').getAnimations().forEach(x=>x.cancel());st.classList.remove('entering');$('go').disabled=false;noIntro=false;$('in').disabled=false;$('q').style.opacity='';resume();intro(R[0],KIND[R[0].kind])},D);
+  setTimeout(()=>{st.hidden=true;gate.getAnimations().forEach(x=>x.cancel());$('mouth').getAnimations().forEach(x=>x.cancel());st.classList.remove('entering');$('go').disabled=false;$('goU').disabled=false;noIntro=false;$('in').disabled=false;$('q').style.opacity='';resume();intro(R[0],KIND[R[0].kind])},D);
 }
 
 
@@ -502,11 +533,12 @@ function finish(){
   const tot=elapsed(),par=R.reduce((a,r)=>a+r.par*1000,0),date=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'});
   $('tm').textContent=fmt(tot);draw();pips();$('in').disabled=true;$('sb').disabled=true;
   banner(mode==='boss'?'Boss down!':'Finish!');
-  const share=`Hordle · Day ${day}\n${splits.map((s,i)=>`${KIND[R[i].kind].label}: ${s.hits.map(h=>EMO[tier(h.p)]).join('')} ${fmt(s.ms)}`).join('\n')}\n⏱ ${fmt(tot)} · 🔥 ${best} streak · ⚡ ${crits} crits`;
+  const tag=runMode==='daily'?`#${daynum()-HORDLE_EPOCH}`:'Unlimited';
+  const share=`Hordle ${tag}\n${splits.map((s,i)=>`${KIND[R[i].kind].label}: ${s.hits.map(h=>EMO[tier(h.p)]).join('')} ${fmt(s.ms)}`).join('\n')}\n⏱ ${fmt(tot)} · 🔥 ${best} streak · ⚡ ${crits} crits`;
   $('tot').textContent=fmt(tot);
   $('vp').textContent=tot<=par?`${((par-tot)/1000).toFixed(1)}s under par`:`${((tot-par)/1000).toFixed(1)}s over par`;
   const sh=$('share');sh.innerHTML=`<div class="hd">Hordle<span></span></div>${splits.map(()=>`<div class="row"><em></em><span class="e"></span><span class="t"></span></div>`).join('')}<div class="ft"><span></span><span></span></div>`;
-  sh.querySelector('.hd span').textContent=`Day ${day} · ${date}`;
+  sh.querySelector('.hd span').textContent=runMode==='daily'?`Daily ${tag} · ${date}`:'Unlimited';$('ag').textContent=runMode==='daily'?'Replay':'Next run';$('un').hidden=runMode!=='daily';
   sh.querySelectorAll('.row').forEach((row,i)=>{row.children[0].textContent=KIND[R[i].kind].label;row.children[1].textContent=splits[i].hits.map(h=>EMO[tier(h.p)]).join('');row.children[2].textContent=fmt(splits[i].ms)});
   const ft=sh.querySelectorAll('.ft span');ft[0].textContent=`⏱ ${fmt(tot)}`;ft[1].textContent=`🔥 ${best} streak · ⚡ ${crits} crits`;
   $('res').tBodies[0].innerHTML=R.map(()=>'<tr><td></td><td class="n"></td><td class="n"></td></tr>').join('');
@@ -516,10 +548,9 @@ function finish(){
   $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(share);$('cp').textContent='Copied'}catch(e){$('cp').textContent='Copy blocked here'}};
   setTimeout(()=>{$('done').hidden=false;$('cp').focus()},1100);
 }
-$('ag').onclick=startRun;
+$('ag').onclick=()=>{keepRun=runMode==='daily';if(keepRun)R=build(pickRun(runSeed));startRun()};$('un').onclick=()=>{runMode='unlimited';startRun()};
 
-day=(Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)%Object.keys(DAYS).length)+1;
-setNums(true);setMode('boss');R=build(DAYS[day]);idx=0;hp=R[0].t;drawCave(day*10);setSkin('arcade');draw();
+setNums(true);setMode('boss');newRun('daily');keepRun=true;idx=0;hp=R[0].t;drawCave(runSeed*10);setSkin('arcade');draw();
 }
 </script>
 </body>
